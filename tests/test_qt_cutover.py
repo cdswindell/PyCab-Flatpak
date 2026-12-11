@@ -1,5 +1,6 @@
 """Exercise release lock rejection and argument forwarding without Flatpak."""
 
+import hashlib
 import importlib.util
 import io
 import json
@@ -187,6 +188,120 @@ class HostRestartTests(unittest.TestCase):
                     self.assertEqual(delay, 1)
                 else:
                     self.assertTrue(8 <= delay <= 12, delay)
+
+
+class HostUpdateTests(unittest.TestCase):
+    def test_legacy_bundle_updates_only_after_checksum_verification(self):
+        for valid_checksum in (True, False):
+            with (
+                self.subTest(valid_checksum=valid_checksum),
+                tempfile.TemporaryDirectory() as temporary,
+            ):
+                root = Path(temporary)
+                tools = root / "bin"
+                tools.mkdir()
+                assets = root / "assets"
+                assets.mkdir()
+                bundle = assets / "PyCab.flatpak"
+                bundle.write_bytes(b"Qt bundle fixture")
+                digest = (
+                    hashlib.sha256(bundle.read_bytes()).hexdigest()
+                    if valid_checksum
+                    else "0" * 64
+                )
+                (assets / "PyCab.flatpak.sha256").write_text(
+                    digest + "  PyCab.flatpak\n"
+                )
+                release = {
+                    "tag_name": "v2.17.6",
+                    "assets": [
+                        {
+                            "name": name,
+                            "browser_download_url": "https://github.com/cdswindell/PyCab-Flatpak/releases/download/v2.17.6/"
+                            + name,
+                        }
+                        for name in ("PyCab.flatpak", "PyCab.flatpak.sha256")
+                    ],
+                }
+                (assets / "latest").write_text(json.dumps(release))
+                fake_flatpak = tools / "flatpak"
+                fake_flatpak.write_text("""#!/bin/sh
+if [ "$1" = install ]; then
+  printf '%s\n' "$*" >> "$INSTALLS"
+  exit 0
+fi
+if [ "$2" = --command=cat ]; then
+  case "$4" in
+    */release-tag) echo v2.16.7 ;;
+    */build-info) echo 'PyCab-Qt 2.17.6' ;;
+    */pycab-steam) printf '#!/bin/sh\nexit 0\n' ;;
+    *) exit 1 ;;
+  esac
+  exit 0
+fi
+if [ ! -f "$STATE" ]; then touch "$STATE"; exit 42; fi
+exit 0
+""")
+                (tools / "curl").write_text("""#!/usr/bin/env python3
+import os, shutil, sys
+from pathlib import Path
+args = sys.argv[1:]
+destination = args[args.index('-o') + 1]
+url = next(a for a in args if a.startswith('https://'))
+shutil.copyfile(Path(os.environ['ASSETS']) / url.rsplit('/', 1)[-1], destination)
+""")
+                (tools / "sha256sum").write_text("""#!/usr/bin/env python3
+import hashlib, sys
+from pathlib import Path
+digest, filename = Path(sys.argv[2]).read_text().split()
+sys.exit(0 if hashlib.sha256(Path(filename).read_bytes()).hexdigest() == digest else 1)
+""")
+                (tools / "sleep").write_text("#!/bin/sh\nexit 0\n")
+                (tools / "date").write_text("#!/bin/sh\necho test-time\n")
+                for tool in tools.iterdir():
+                    tool.chmod(0o755)
+                request = (
+                    root
+                    / ".var/app/io.github.cdswindell.PyCab/data/pycab-update-request"
+                )
+                request.parent.mkdir(parents=True)
+                request.write_text("update\n")
+                wrapper = root / "launcher"
+                wrapper.write_text(
+                    (ROOT / "pycab-steam")
+                    .read_text()
+                    .replace("/usr/bin/flatpak", str(fake_flatpak))
+                )
+                installs = root / "installs"
+                environment = dict(
+                    os.environ,
+                    HOME=str(root),
+                    ASSETS=str(assets),
+                    STATE=str(root / "state"),
+                    INSTALLS=str(installs),
+                    PATH=str(tools) + os.pathsep + os.environ["PATH"],
+                )
+                result = subprocess.run(
+                    ["bash", str(wrapper), "-server", "192.0.2.1"],
+                    env=environment,
+                    capture_output=True,
+                    text=True,
+                    timeout=10,
+                    check=False,
+                )
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(
+                    installs.exists(), valid_checksum, result.stdout + result.stderr
+                )
+                self.assertFalse(request.exists())
+                if valid_checksum:
+                    self.assertIn("Update succeeded; relaunching.", result.stdout)
+                    self.assertTrue((root / ".local/bin/pycab-steam").is_file())
+                else:
+                    self.assertIn(
+                        "PyCab update failed; relaunching the existing installation.",
+                        result.stderr,
+                    )
 
 
 if __name__ == "__main__":
