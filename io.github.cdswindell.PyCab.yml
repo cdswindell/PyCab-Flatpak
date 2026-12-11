@@ -49,7 +49,8 @@ modules:
         fi
       - /app/bin/python3 -m pip check
       - /app/bin/python3 -c "import pytrain_ui.qt.pycab, sys; assert not any(m.startswith(('tkinter', 'guizero', 'gpiozero')) for m in sys.modules)"
-      - QT_QPA_PLATFORM=offscreen /app/bin/python3 -c "from PySide6.QtGui import QGuiApplication; from PySide6.QtQml import QQmlApplicationEngine; app=QGuiApplication([]); engine=QQmlApplicationEngine(); engine.loadData(b'import QtQuick; import QtQuick.Controls.Basic; ApplicationWindow { visible: false }'); assert engine.rootObjects()"
+      - >-
+        QT_QPA_PLATFORM=offscreen /app/bin/python3 -c "from PySide6.QtGui import QGuiApplication; from PySide6.QtQml import QQmlApplicationEngine; app=QGuiApplication([]); engine=QQmlApplicationEngine(); engine.loadData(b'import QtQuick; import QtQuick.Controls.Basic; ApplicationWindow { visible: false }'); assert engine.rootObjects()"
       - /app/bin/python3 -c "from importlib.metadata import version; print('PyCab PyTrain version:', version('pytrain-ogr-nogpio'), 'Qt:', version('pycab-qt-nogpio'))"
       # Install packaged Digital Dream fonts into Flatpak's fontconfig search path.
       # Fail rather than silently ship a UI with substituted fonts.
@@ -71,7 +72,8 @@ modules:
             print(f"Installed font: {target}")
         PY
       - fc-cache -f /app/share/fonts
-      - fc-list : family | grep -i 'digital.*dream'
+      - >-
+        fc-list : family | grep -i 'digital.*dream'
       # Install PyLegacy's existing PyCab artwork as standard Flatpak icons.
       - |
         /app/bin/python3 - <<'PY'
