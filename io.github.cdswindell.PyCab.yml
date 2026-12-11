@@ -33,6 +33,19 @@ modules:
         url: https://www.python.org/ftp/python/3.14.8/Python-3.14.8.tar.xz
         sha256: c2215904f02b175596dc49351585104f4bc20341e1c47378b26a2c274360ce73
 
+  # Qt's Linux wheels require GSSAPI even when the application does not use
+  # Kerberos authentication. Freedesktop Platform does not provide this library.
+  - name: mit-krb5
+    buildsystem: simple
+    build-commands:
+      - cd src && ./configure --prefix=/app --disable-static --enable-shared
+      - cd src && make -j$(nproc)
+      - cd src && make install
+    sources:
+      - type: archive
+        url: https://kerberos.org/dist/krb5/1.22/krb5-1.22.3.tar.gz
+        sha256: fe90af8441ad9fa9b064b8e53077cefb782a96f8a68276b031dc54af1789ff0b
+
   - name: pycab
     buildsystem: simple
     build-options:
