@@ -26,3 +26,24 @@ target dependencies, and include both source SHAs. Default source refs are the
 
 The Linux Flatpak build and physical acceptance cannot run on the development Mac.
 No tag, PyPI upload, or Flatpak publication is performed by preparing this branch.
+
+## Current cutover verification
+
+The source-backed 2.17.6 candidate passed the Linux build, offscreen QML smoke,
+X11 platform-plugin dependency check, font checks, and exported bundle checksum:
+https://github.com/cdswindell/PyCab-Flatpak/actions/runs/48899172168
+
+Its development bundle identity is v2.16.8-dev.4; both packaged application
+versions are 2.17.6. The proposed stable bundle identity is v2.17.6. Steam Deck
+hardware acceptance remains pending.
+
+PyCab-Qt release verification passed all 1,955 unit tests on Python 3.11–3.14,
+195 native functional scenarios, and latency verification. Both distribution
+variants built, but PyPI rejected the publishing exchange as invalid-publisher:
+https://github.com/cdswindell/PyCab-Qt/actions/runs/48899317720
+
+Configure or correct the PyPI trusted publisher for each of pycab-qt and
+pycab-qt-nogpio: owner cdswindell, repository PyCab-Qt, workflow release.yml,
+environment pypi. Then rerun only the failed publication jobs. Once the packages
+are published, resolve the production lock for GUI 2.17.6 and bundle v2.17.6;
+the source-backed development artifact is not a published-package lock.
