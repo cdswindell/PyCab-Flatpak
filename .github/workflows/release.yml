@@ -15,79 +15,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Detect source-backed production rebuild
-        id: source
-        shell: bash
-        run: |
-          SOURCE_SHA=""
-          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
-            SOURCE_SHA="$(git for-each-ref --format='%(contents)' "refs/tags/${GITHUB_REF_NAME}" |
-              sed -nE 's/^PyLegacy-Source: ([0-9a-f]{40})$/\1/p')"
-          fi
-          if [[ -n "$SOURCE_SHA" ]]; then
-            [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-[1-9][0-9]*$ ]] ||
-              { echo "::error::Source builds require a packaging rebuild tag"; exit 1; }
-            echo "PyLegacy source commit: $SOURCE_SHA"
-          fi
-          echo "sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
-
-      - name: Checkout PyLegacy source for source-backed rebuild
-        if: steps.source.outputs.sha != ''
-        uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
-          repository: cdswindell/PyLegacy
-          ref: ${{ steps.source.outputs.sha }}
-          path: pylegacy-source
-          fetch-depth: 0
-          fetch-tags: true
-          persist-credentials: false
-
-      - name: Build source-backed Deck wheel
-        if: steps.source.outputs.sha != ''
-        run: |
-          python3 -m pip install --upgrade build setuptools-scm
-          mkdir -p dev-wheels
-          (cd pylegacy-source && python3 scripts/build_deck.py --allow-local-version -o ../dev-wheels)
-          test "$(find dev-wheels -name 'pytrain_ogr_deck-*.whl' | wc -l)" -eq 1
-
-      - name: Validate release lock and PyPI package
-        run: |
-          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
-            RELEASE_VERSION="${GITHUB_REF_NAME#v}"
-            if [[ ! "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[1-9][0-9]*)?$ ]]; then
-              echo "::error::Unsupported PyCab release tag: ${GITHUB_REF_NAME}"
-              exit 1
-            fi
-            VERSION="${RELEASE_VERSION%%-*}"
-          else
-            # Manual branch builds validate the pinned package, not a release tag.
-            VERSION="$(sed -n 's/^pytrain-ogr-deck==//p' requirements-lock.txt)"
-            echo "Non-release build on ${GITHUB_REF_NAME}; validating pinned PyTrain ${VERSION}."
-          fi
-          LOCKED_VERSION="$(sed -n 's/^pytrain-ogr-deck==//p' requirements-lock.txt)"
-          if [[ -z "$LOCKED_VERSION" ]]; then
-            echo "::error::requirements-lock.txt does not contain pytrain-ogr-deck."
-            exit 1
-          fi
-          if [[ -z "$VERSION" || "$LOCKED_VERSION" != "$VERSION" ]]; then
-            echo "::error::Release tag $GITHUB_REF_NAME does not match locked pytrain-ogr-deck==$LOCKED_VERSION."
-            echo "::error::Run ./update-lock.sh $VERSION, test the resulting Flatpak, commit the lock, then tag the release."
-            exit 1
-          fi
-          PACKAGE_URL="https://pypi.org/pypi/pytrain-ogr-deck/$VERSION/json"
-          echo "Checking pytrain-ogr-deck==$VERSION on PyPI..."
-          for attempt in {1..12}; do
-            if curl --fail --silent --show-error "$PACKAGE_URL" >/dev/null; then
-              echo "Lock matches tag and pytrain-ogr-deck==$VERSION is available on PyPI."
-              exit 0
-            fi
-            if [[ $attempt -lt 12 ]]; then
-              echo "Not available yet; retrying in 10 seconds ($attempt/12)..."
-              sleep 10
-            fi
-          done
-          echo "::error::pytrain-ogr-deck==$VERSION is not available on PyPI."
-          exit 1
+          python-version: "3.14.8"
+      - name: Validate independent Qt/core lock
+        run: python scripts/validate-qt-lock.py
 
       # Cache the user Flatpak installation containing Platform and SDK.
       # Keep apt installation separate: executables belong to the runner OS.
@@ -124,17 +56,15 @@ jobs:
 
       - name: Build bundle
         env:
-          # Branch workflow_dispatch runs have no release tag; use the pinned
-          # PyTrain version to generate a valid local bundle metadata tag.
           PYCAB_RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
-          PYCAB_PREBUILT_WHEEL: ${{ steps.source.outputs.sha != '' && '1' || '0' }}
-          PYCAB_PYLEGACY_COMMIT: ${{ steps.source.outputs.sha }}
         run: |
-          if [[ -z "$PYCAB_RELEASE_TAG" ]]; then
-            VERSION="$(sed -n 's/^pytrain-ogr-deck==//p' requirements-lock.txt)"
-            [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Invalid pinned PyTrain version: $VERSION"; exit 1; }
-            export PYCAB_RELEASE_TAG="v$VERSION"
-          fi
+          python - <<'PYCODE'
+          import json, os
+          inputs = json.load(open("release-inputs.json"))
+          tag = os.environ.get("PYCAB_RELEASE_TAG")
+          if tag and tag != inputs["flatpak_tag"]:
+              raise SystemExit("Release tag and lock metadata disagree")
+          PYCODE
           bash build-release.sh
 
       - name: Package Steam Deck installer

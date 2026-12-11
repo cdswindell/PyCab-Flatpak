@@ -6,12 +6,17 @@ on:
       pycab_ref:
         description: "PyCab-Flatpak branch, tag, or commit to build"
         required: true
-        default: "master"
+        default: "codex/qt-flatpak-development"
+        type: string
+      gui_ref:
+        description: "PyCab-Qt branch, tag, or commit to package"
+        required: true
+        default: "02cbcf83ac7f027ed85342774fe0afb861d71826"
         type: string
       pylegacy_ref:
         description: "PyLegacy branch, tag, or commit to package"
         required: true
-        default: "master"
+        default: "906c02d09419b8b8353c6a09430df31460c6dd07"
         type: string
 
 permissions:
@@ -42,10 +47,26 @@ jobs:
           fetch-tags: true
           persist-credentials: false
 
+      - name: Checkout PyCab-Qt source
+        uses: actions/checkout@v5
+        with:
+          repository: cdswindell/PyCab-Qt
+          ref: ${{ inputs.gui_ref }}
+          path: gui-source
+          fetch-depth: 0
+          persist-credentials: false
+
       - name: Set up Python 3.14
         uses: actions/setup-python@v6
         with:
-          python-version: "3.14"
+          python-version: "3.14.8"
+
+      - name: Validate the Qt cutover tooling
+        run: |
+          python -B -m unittest discover -s tests -v
+          for file in *.sh pycab-flatpak pycab-steam scripts/environment.sh; do
+            bash -n "$file"
+          done
 
       - name: Compute development tag
         env:
@@ -72,24 +93,12 @@ jobs:
               with urlopen(request, timeout=30) as response:
                   return json.load(response)
 
-          tags = subprocess.check_output(
-              ["git", "-C", "pylegacy-source", "tag", "--list"], text=True
-          ).splitlines()
-          versions = [tuple(map(int, tag.split("."))) for tag in tags if re.fullmatch(r"\d+\.\d+\.\d+", tag)]
-          if not versions:
-              raise SystemExit("No numeric PyLegacy release tags found")
-          version = ".".join(map(str, max(versions)))
           release = api(f"repos/{os.environ['GH_REPOSITORY']}/releases/latest")
-          published = release["tag_name"]
-          match = re.fullmatch(r"v(\d+\.\d+\.\d+)(?:-(\d+))?", published)
+          match = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)(?:-[1-9]\d*)?", release["tag_name"])
           if not match:
-              raise SystemExit(f"Unexpected production release tag: {published}")
-          published_version = tuple(map(int, match.group(1).split(".")))
-          current_version = tuple(map(int, version.split(".")))
-          if published_version > current_version:
-              raise SystemExit("Latest production PyCab release is newer than checked-out PyLegacy tags")
-          revision = int(match.group(2) or 0) if published_version == current_version else 0
-          base = f"v{version}" + (f"-{revision}" if revision else "")
+              raise SystemExit("Unexpected production Flatpak release tag")
+          major, minor, patch = max(tuple(map(int, match.groups())), (2, 16, 7))
+          base = f"v{major}.{minor}.{patch + 1}"
           # Only completed, version-tagged development artifacts count.
           # Earlier unnumbered development runs do not consume dev revisions.
           highest = 0
@@ -114,6 +123,11 @@ jobs:
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as output:
               output.write(f"PYCAB_RELEASE_TAG={tag}\n")
               output.write(
+                  "PYCAB_FLATPAK_COMMIT="
+                  + subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+                  + "\n"
+              )
+              output.write(
                   "PYCAB_PYLEGACY_COMMIT="
                   + subprocess.check_output(
                       ["git", "-C", "pylegacy-source", "rev-parse", "HEAD"], text=True
@@ -123,43 +137,33 @@ jobs:
           print(f"Development tag: {tag}")
           PY
 
-      - name: Build development Deck wheel
+      - name: Build both development wheels and resolve target lock
+        env:
+          # Prospective core migration version satisfies the GUI contract in this
+          # development artifact only. Neither wheel is published to PyPI.
+          SETUPTOOLS_SCM_PRETEND_VERSION: "2.17.2"
         run: |
           python -m pip install --upgrade build setuptools-scm
           mkdir -p dev-wheels
-          (cd pylegacy-source && python scripts/build_deck.py --allow-local-version -o ../dev-wheels)
-          ls -lh dev-wheels/*.whl
-          python - <<'PY'
-          from pathlib import Path
-          from packaging.version import Version
-          wheels = list(Path("dev-wheels").glob("pytrain_ogr_deck-*.whl"))
-          if len(wheels) != 1:
-              raise SystemExit(f"Expected one development wheel, found {len(wheels)}")
-          version = Version(wheels[0].name.split("-")[1])
-          if version.release[:2] == (0, 0) or len(version.release) < 3:
-              raise SystemExit(f"Invalid development wheel version: {version}. Check git tags and checkout depth.")
-          print(f"Validated development wheel version: {version}")
-          PY
+          (cd pylegacy-source && python scripts/build_nogpio.py --allow-local-version -o ../dev-wheels)
+          (cd gui-source && SETUPTOOLS_SCM_PRETEND_VERSION=0.1.0 python scripts/build_nogpio.py)
+          cp gui-source/dist-nogpio/*.whl dev-wheels/
+          python scripts/resolve-qt-lock.py 0.1.0 "$PYCAB_RELEASE_TAG" --wheels dev-wheels
+          python scripts/validate-qt-lock.py
+          echo "PYCAB_GUI_COMMIT=$(git -C gui-source rev-parse HEAD)" >> "$GITHUB_ENV"
 
-      # Share cache keys with release.yml so development and release builds
-      # can reuse the same Freedesktop SDK/runtime installation.
       - name: Restore Flatpak SDK and runtime
         uses: actions/cache@v5
         with:
           path: ~/.local/share/flatpak
           key: flatpak-sdk-ubuntu2404-x86_64-26.08-v1
 
-      - name: Install Flatpak build dependencies
+      - name: Install Flatpak SDK and runtime
         run: |
           sudo apt-get update
           sudo apt-get install -y flatpak flatpak-builder
           flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo
-          if flatpak info --user org.freedesktop.Platform//26.08 >/dev/null 2>&1 &&
-             flatpak info --user org.freedesktop.Sdk//26.08 >/dev/null 2>&1; then
-            echo "Flatpak SDK and runtime restored from cache."
-          else
-            flatpak install --user -y flathub org.freedesktop.Platform//26.08 org.freedesktop.Sdk//26.08
-          fi
+          flatpak install --user -y flathub org.freedesktop.Platform//26.08 org.freedesktop.Sdk//26.08
 
       # Reuse downloaded sources and module builds across release and dev runs.
       # The run-specific key permits saving refreshed caches after each build.
