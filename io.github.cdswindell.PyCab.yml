@@ -64,6 +64,21 @@ modules:
       - /app/bin/python3 -c "import pytrain_ui.qt.pycab, sys; assert not any(m.startswith(('tkinter', 'guizero', 'gpiozero')) for m in sys.modules)"
       - >-
         QT_QPA_PLATFORM=offscreen /app/bin/python3 -c "from pytrain_ui.qt.qml_runtime import configure_qml_memory; configure_qml_memory(); from PySide6.QtGui import QGuiApplication; from PySide6.QtQml import QQmlApplicationEngine; app=QGuiApplication([]); engine=QQmlApplicationEngine(); engine.loadData(b'import QtQuick; import QtQuick.Controls.Basic; ApplicationWindow { visible: false }'); assert engine.rootObjects()"
+      # Offscreen QML alone does not load the X11 plugin used by Gamescope.
+      - |
+        /app/bin/python3 - <<'PYCODE'
+        from pathlib import Path
+        import subprocess
+        import PySide6
+
+        plugin = Path(PySide6.__file__).parent / "Qt/plugins/platforms/libqxcb.so"
+        if not plugin.is_file():
+            raise RuntimeError(f"Missing Qt X11 platform plugin: {plugin}")
+        result = subprocess.run(["ldd", str(plugin)], text=True, capture_output=True, check=True)
+        print(result.stdout)
+        if "not found" in result.stdout:
+            raise RuntimeError("Qt X11 platform plugin has unresolved dependencies")
+        PYCODE
       - /app/bin/python3 -c "from importlib.metadata import version; print('PyCab PyTrain version:', version('pytrain-ogr-nogpio'), 'Qt:', version('pycab-qt-nogpio'))"
       # Install packaged Digital Dream fonts into Flatpak's fontconfig search path.
       # Fail rather than silently ship a UI with substituted fonts.
