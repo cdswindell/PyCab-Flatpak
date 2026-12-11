@@ -52,7 +52,10 @@ def main():
         if match:
             numbers.append(tuple(map(int, match.groups())))
     major, minor, patch = max(numbers)
-    print(version, f"v{major}.{minor}.{patch + 1}")
+    # Match the GUI version when that advances the existing Flatpak stream.
+    # Packaging-only rebuilds still advance independently.
+    bundle = max(tuple(map(int, version.split("."))), (major, minor, patch + 1))
+    print(version, "v" + ".".join(map(str, bundle)))
 
 
 if __name__ == "__main__":

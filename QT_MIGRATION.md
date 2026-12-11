@@ -7,7 +7,7 @@ unchanged. The sandbox invokes pycab-qt -deck and forwards all command arguments
 No in-sandbox pip update is added.
 
 The existing lock is retained as historical reference and is deliberately rejected
-by validate-qt-lock.py. PyTrain 2.17.2 already supplies the required core package. Once both GUI packages
+by validate-qt-lock.py. The first cutover targets PyCab-Qt 2.17.6 with PyTrain 2.17.6. Once both GUI packages
 are published, resolve a new Linux x86_64 Python 3.14.8 lock. It records independent
 core, GUI, and increasing Flatpak versions plus downloaded artifact hashes. Bundle
 versions start above v2.16.7; the first stable GUI version remains a release decision.
@@ -20,11 +20,9 @@ Quit, Restart, Update, checksum rejection, and failed-update recovery. Native
 headless tests cannot establish those physical sandbox outcomes.
 
 Development builds accept independent PyCab-Flatpak, PyCab-Qt and PyLegacy refs.
-They build both source wheels, resolve their target dependencies, and include both
-source SHAs. SETUPTOOLS_SCM_PRETEND_VERSION is used only for prospective development
-artifacts; production uses actual published versions. The development-only
-GUI version 0.1.0 is not a choice of the first stable GUI release. The prospective
-core version must satisfy the selected GUI requirement (currently at least 2.17.2).
+They build both source wheels using their actual Git-derived versions, resolve
+target dependencies, and include both source SHAs. Default source refs are the
+2.17.6 release tags. Production builds install the published GUI distribution.
 
 The Linux Flatpak build and physical acceptance cannot run on the development Mac.
 No tag, PyPI upload, or Flatpak publication is performed by preparing this branch.

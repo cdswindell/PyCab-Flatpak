@@ -122,7 +122,14 @@ while :; do
   fi
   # Give a restarting server time to come back, and stagger clients so
   # they do not all reconnect simultaneously. Server mode must relaunch promptly.
-  if [ "${1:-}" = "-base" ]; then
+  server_mode=false
+  for argument in "$@"; do
+    if [ "$argument" = "-base" ] || [ "$argument" = "-ser2" ]; then
+      server_mode=true
+      break
+    fi
+  done
+  if [ "$server_mode" = true ]; then
     sleep 1
   else
     delay=$((8 + RANDOM % 5))

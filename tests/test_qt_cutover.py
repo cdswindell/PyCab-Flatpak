@@ -1,12 +1,14 @@
 """Exercise release lock rejection and argument forwarding without Flatpak."""
 
 import importlib.util
+import io
 import json
 import os
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
@@ -16,6 +18,13 @@ assert SPEC is not None
 assert SPEC.loader is not None
 VALIDATOR = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(VALIDATOR)
+NEXT_SPEC = importlib.util.spec_from_file_location(
+    "next_qt_release", ROOT / "scripts/next-qt-release.py"
+)
+assert NEXT_SPEC is not None
+assert NEXT_SPEC.loader is not None
+NEXT_RELEASE = importlib.util.module_from_spec(NEXT_SPEC)
+NEXT_SPEC.loader.exec_module(NEXT_RELEASE)
 
 
 class QtCutoverTests(unittest.TestCase):
@@ -73,11 +82,11 @@ class QtCutoverTests(unittest.TestCase):
                 .replace("/app/bin/pycab-qt", str(executable))
             )
             arguments = [
-                "--width",
+                "-width",
                 "1440",
                 "-base",
                 "192.0.2.1",
-                "--controller-profile",
+                "-controller-profile",
                 "/profiles/My Deck.json",
             ]
             environment = dict(
@@ -95,6 +104,89 @@ class QtCutoverTests(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(capture.read_text().splitlines(), ["-deck", *arguments])
+
+
+class BundleVersionTests(unittest.TestCase):
+    def select(self, gui_version, previous_gui, tags):
+        metadata = json.dumps({"gui_version": previous_gui})
+        packages = json.dumps({"urls": [{"yanked": False}]}).encode()
+        output = io.StringIO()
+        with (
+            patch.object(NEXT_RELEASE.sys, "argv", ["next-qt-release.py", gui_version]),
+            patch.object(NEXT_RELEASE.Path, "read_text", return_value=metadata),
+            patch.object(NEXT_RELEASE.subprocess, "check_output", return_value=tags),
+            patch.object(
+                NEXT_RELEASE.urllib.request,
+                "urlopen",
+                side_effect=lambda *a, **k: io.BytesIO(packages),
+            ),
+            patch("sys.stdout", output),
+        ):
+            NEXT_RELEASE.main()
+        return output.getvalue().strip()
+
+    def test_cutover_matches_gui_version_above_legacy_bundle(self):
+        self.assertEqual(self.select("2.17.6", None, "v2.16.7\n"), "2.17.6 v2.17.6")
+
+    def test_lower_gui_version_still_advances_flatpak_stream(self):
+        self.assertEqual(self.select("1.0.0", None, "v2.16.7\n"), "1.0.0 v2.16.8")
+
+    def test_packaging_tag_cannot_be_reused(self):
+        self.assertEqual(self.select("2.17.6", "2.17.5", "v2.17.6\n"), "2.17.6 v2.17.7")
+
+    def test_already_locked_gui_is_not_rebuilt(self):
+        self.assertEqual(self.select("2.17.6", "2.17.6", "v2.17.6\n"), "already-built")
+
+
+class HostRestartTests(unittest.TestCase):
+    def test_server_mode_is_detected_after_other_arguments(self):
+        for arguments in (
+            ["-row-height", "small", "-base", "192.0.2.1"],
+            ["-debug", "-ser2"],
+            ["-server", "192.0.2.1"],
+        ):
+            with (
+                self.subTest(arguments=arguments),
+                tempfile.TemporaryDirectory() as temporary,
+            ):
+                root = Path(temporary)
+                state = root / "state"
+                capture = root / "sleep-result"
+                flatpak = root / "flatpak"
+                flatpak.write_text(
+                    '#!/bin/sh\nif [ ! -f "$STATE" ]; then touch "$STATE"; exit 42; fi\nexit 0\n'
+                )
+                flatpak.chmod(0o755)
+                sleeper = root / "sleep"
+                sleeper.write_text('#!/bin/sh\nprintf "%s\\n" "$1" > "$CAPTURE"\n')
+                sleeper.chmod(0o755)
+                wrapper = root / "launcher"
+                wrapper.write_text(
+                    (ROOT / "pycab-steam")
+                    .read_text()
+                    .replace("/usr/bin/flatpak", str(flatpak))
+                )
+                env = dict(
+                    os.environ,
+                    HOME=str(root),
+                    STATE=str(state),
+                    CAPTURE=str(capture),
+                    PATH=str(root) + os.pathsep + os.environ["PATH"],
+                )
+                result = subprocess.run(
+                    ["bash", str(wrapper), *arguments],
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    timeout=10,
+                    check=False,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                delay = int(capture.read_text())
+                if "-base" in arguments or "-ser2" in arguments:
+                    self.assertEqual(delay, 1)
+                else:
+                    self.assertTrue(8 <= delay <= 12, delay)
 
 
 if __name__ == "__main__":
