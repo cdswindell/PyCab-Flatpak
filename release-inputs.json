@@ -1,6 +1,373 @@
 {
-  "status": "awaiting first published PyCab-Qt release; compatible core available from 2.17.2",
-  "gui_version": null,
-  "core_version": null,
-  "flatpak_tag": "v2.16.8"
+  "gui_version": "2.17.6",
+  "core_version": "2.17.6",
+  "flatpak_tag": "v2.17.6",
+  "python": "3.14.8",
+  "architecture": "x86_64",
+  "artifacts": [
+    {
+      "name": "pycab-qt-nogpio",
+      "version": "2.17.6",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/d5/40/d2fc5a97c588d0c67bf809dfc3f581660b5bed0ab1648103f6bac57dd3ef/pycab_qt_nogpio-2.17.6-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "35ef70f68dcb065d69bc792c02b4fb61cbb8ed32e1a7dffef0d4f818bf4fe6e6"
+          },
+          "hash": "sha256=35ef70f68dcb065d69bc792c02b4fb61cbb8ed32e1a7dffef0d4f818bf4fe6e6"
+        }
+      }
+    },
+    {
+      "name": "PySide6",
+      "version": "6.12.1",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/e8/1e/a4b27457219f540bf251de2ff51d5e13b613d0a66b278172700f60045101/pyside6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "f118b4e8867da9213c8a802e32db86ffd4a282059d853f04729c43c78620add9"
+          },
+          "hash": "sha256=f118b4e8867da9213c8a802e32db86ffd4a282059d853f04729c43c78620add9"
+        }
+      }
+    },
+    {
+      "name": "PySide6_Addons",
+      "version": "6.12.1",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/dc/de/e479c2f6debdb365029c5e7270636732900d12fcecbe0d6ffb9b1cb0e511/pyside6_addons-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "c6a0f5f9a0b20ee3e90f0213ad91502d42d7537e462aa4f60b5ea4cd0c71acd3"
+          },
+          "hash": "sha256=c6a0f5f9a0b20ee3e90f0213ad91502d42d7537e462aa4f60b5ea4cd0c71acd3"
+        }
+      }
+    },
+    {
+      "name": "PySide6_Essentials",
+      "version": "6.12.1",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/84/58/7ecca315073e1ef37bacc1d5afcf005cb91a9ca1c98224d17cfd7bb252f4/pyside6_essentials-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "a00502f8690532b30eb5a40fc2b9268cb43448c668030812f29b542c09f5cec2"
+          },
+          "hash": "sha256=a00502f8690532b30eb5a40fc2b9268cb43448c668030812f29b542c09f5cec2"
+        }
+      }
+    },
+    {
+      "name": "PySide6_Pdf",
+      "version": "6.12.1.140",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/89/a7/2336ce055db186452223548fbaa9a4f753bef36fb65fba8abbe102775f80/pyside6_pdf-6.12.1.140-cp310-abi3-manylinux_2_34_x86_64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "e20fb5f050e7e9d18cbbf5bbd067d18d161085f84866d9103b911e08ca45296d"
+          },
+          "hash": "sha256=e20fb5f050e7e9d18cbbf5bbd067d18d161085f84866d9103b911e08ca45296d"
+        }
+      }
+    },
+    {
+      "name": "PySide6_WebEngine",
+      "version": "6.12.1.140",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/e0/7b/73f8ff53d41a89348ab63a83699662bda365810c3fe975f8169e4a255cfb/pyside6_webengine-6.12.1.140-cp310-abi3-manylinux_2_34_x86_64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "f45705ea632c2d54fab512cb158b98e33a6fa7c682c31b5680191c3d67507572"
+          },
+          "hash": "sha256=f45705ea632c2d54fab512cb158b98e33a6fa7c682c31b5680191c3d67507572"
+        }
+      }
+    },
+    {
+      "name": "shiboken6",
+      "version": "6.12.1",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/09/5d/9312919bf4b9697d55eab81345e7e549e0d45f0414452ef7624782f5721e/shiboken6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "d03e14ac31e1c14929ac3962120000165a14d87ffef518c6b06457786c1b6f03"
+          },
+          "hash": "sha256=d03e14ac31e1c14929ac3962120000165a14d87ffef518c6b06457786c1b6f03"
+        }
+      }
+    },
+    {
+      "name": "pytrain-ogr-nogpio",
+      "version": "2.17.6",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/a2/69/3a2031b6b6f0b639777da026b2010a722739395ad0f49bcdb86f32a11bf9/pytrain_ogr_nogpio-2.17.6-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "5126acd37ee1ad8a1eb96a610b33c17d46dfd980ba1650e028f5a89de3f01599"
+          },
+          "hash": "sha256=5126acd37ee1ad8a1eb96a610b33c17d46dfd980ba1650e028f5a89de3f01599"
+        }
+      }
+    },
+    {
+      "name": "packaging",
+      "version": "26.4",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"
+          },
+          "hash": "sha256=81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"
+        }
+      }
+    },
+    {
+      "name": "pillow",
+      "version": "13.0.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/1d/f2/1371707ce438ba9a43f9d24089828494ec6f9396e28cd7903aa704dd6306/pillow-13.0.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "e91c2b1cbeae768c98752e67e717e283d68dae45717b41f2d91eaee648e37b7d"
+          },
+          "hash": "sha256=e91c2b1cbeae768c98752e67e717e283d68dae45717b41f2d91eaee648e37b7d"
+        }
+      }
+    },
+    {
+      "name": "psutil",
+      "version": "7.2.2",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/b5/70/5d8df3b09e25bce090399cf48e452d25c935ab72dad19406c77f4e828045/psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "076a2d2f923fd4821644f5ba89f059523da90dc9014e85f8e45a5774ca5bc6f9"
+          },
+          "hash": "sha256=076a2d2f923fd4821644f5ba89f059523da90dc9014e85f8e45a5774ca5bc6f9"
+        }
+      }
+    },
+    {
+      "name": "pygame-ce",
+      "version": "2.5.8",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/dd/62/06f0ceb7f5a154e0071a4ce81a16de47b9f3b85034fa391686d489d15be5/pygame_ce-2.5.8-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "0027bd2255cbb39789d9c7ff95a5f040f56d1cfeb09504497447c0ee06169a24"
+          },
+          "hash": "sha256=0027bd2255cbb39789d9c7ff95a5f040f56d1cfeb09504497447c0ee06169a24"
+        }
+      }
+    },
+    {
+      "name": "pyserial",
+      "version": "3.5",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/07/bc/587a445451b253b285629263eb51c2d8e9bcea4fc97826266d186f96f558/pyserial-3.5-py2.py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0"
+          },
+          "hash": "sha256=c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0"
+        }
+      }
+    },
+    {
+      "name": "python-dotenv",
+      "version": "1.2.4",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/60/d1/38f3a3405989a89ac18390803e70c6ad7c7760da4f9b83cbeca0c44a0c72/python_dotenv-1.2.4-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc"
+          },
+          "hash": "sha256=42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc"
+        }
+      }
+    },
+    {
+      "name": "range-key-dict",
+      "version": "1.1.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/a4/0d/50752e9cf991017e5287adcca7fc4f161921406217fe342218ed53c116dd/range_key_dict-1.1.0-py2.py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "daeedddebbc2372125ec064a7f4bbff3f4b4091603defe80a4deca0e3e9a3a6c"
+          },
+          "hash": "sha256=daeedddebbc2372125ec064a7f4bbff3f4b4091603defe80a4deca0e3e9a3a6c"
+        }
+      }
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/a0/f4/c67b0b3f1b9245e8d266f0f112c500d50e5b4e83cb6f3b71b6528104182a/requests-2.34.2-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0"
+          },
+          "hash": "sha256=2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0"
+        }
+      }
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.3",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/aa/a8/0fed9cde3b8197c99b0981bc53ee7f84cc38a3805a4c5f1c1003cda50588/charset_normalizer-3.5.3-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "ee9de080e8d6221bbe4ba2667367b1cee0f47a53f60ffc5e431b698cd2f2b214"
+          },
+          "hash": "sha256=ee9de080e8d6221bbe4ba2667367b1cee0f47a53f60ffc5e431b698cd2f2b214"
+        }
+      }
+    },
+    {
+      "name": "idna",
+      "version": "3.22",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/30/a7/caf58945e4b58d65a2e1600a58874c054186ed409c4ea39de423a0862dcb/idna-3.22-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4"
+          },
+          "hash": "sha256=31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4"
+        }
+      }
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3"
+          },
+          "hash": "sha256=0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3"
+        }
+      }
+    },
+    {
+      "name": "certifi",
+      "version": "2026.11.20",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/6d/39/5eec3296860b94ac20bb8ed807725b88f6adfab3f343df592afd975f5f86/certifi-2026.11.20-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f"
+          },
+          "hash": "sha256=7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f"
+        }
+      }
+    },
+    {
+      "name": "setuptools",
+      "version": "84.2.1",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2"
+          },
+          "hash": "sha256=ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2"
+        }
+      }
+    },
+    {
+      "name": "setuptools-scm",
+      "version": "10.3.4",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/da/f5/54538a1f17ea753c42b0928dc2e62986d463f8c393340b9a1e602f2d4dd9/setuptools_scm-10.3.4-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "82f34c3e3084fc2b57d397200637cc13f2338004052d2fee47baa5f0e902464e"
+          },
+          "hash": "sha256=82f34c3e3084fc2b57d397200637cc13f2338004052d2fee47baa5f0e902464e"
+        }
+      }
+    },
+    {
+      "name": "vcs-versioning",
+      "version": "2.6.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/73/1d/ad4064bf12f4503bf61e65d74c93c523672776d25ee0a06aaf42ae09ef3f/vcs_versioning-2.6.0-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "f8bebd1302ebc12e67ceb30fc7dd698ec969414b6fa43b30c3f14ac9b1e72c41"
+          },
+          "hash": "sha256=f8bebd1302ebc12e67ceb30fc7dd698ec969414b6fa43b30c3f14ac9b1e72c41"
+        }
+      }
+    },
+    {
+      "name": "sortedcontainers",
+      "version": "2.4.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/32/46/9cb0e58b2deb7f82b84065f37f3bffeb12413f947f9388e4cac22c4621ce/sortedcontainers-2.4.0-py2.py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "a163dcaede0f1c021485e957a39245190e74249897e2ae4b2aa38595db237ee0"
+          },
+          "hash": "sha256=a163dcaede0f1c021485e957a39245190e74249897e2ae4b2aa38595db237ee0"
+        }
+      }
+    },
+    {
+      "name": "sortedcontainers-stubs",
+      "version": "2.4.3",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/87/3e/b0fbd7621e6430d33d234ad5e2dc9b0d4df575518f4790a2af934e1029ea/sortedcontainers_stubs-2.4.3-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "4496109dfa6645e4b675f57fbc7e42ec4d1bed2c74aab7fa379e0795e49fe406"
+          },
+          "hash": "sha256=4496109dfa6645e4b675f57fbc7e42ec4d1bed2c74aab7fa379e0795e49fe406"
+        }
+      }
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+          },
+          "hash": "sha256=481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+        }
+      }
+    },
+    {
+      "name": "zeroconf",
+      "version": "0.154.1",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/a0/d3/d0317f41a01ba2382e70568a606b330e07a7440a509e202227044863b916/zeroconf-0.154.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "01c4f261f22897e9d26eea3da87b374b146f61c3b2d4131d0f1637654ce87eb5"
+          },
+          "hash": "sha256=01c4f261f22897e9d26eea3da87b374b146f61c3b2d4131d0f1637654ce87eb5"
+        }
+      }
+    },
+    {
+      "name": "ifaddr",
+      "version": "0.2.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/9c/1f/19ebc343cc71a7ffa78f17018535adc5cbdd87afb31d7c34874680148b32/ifaddr-0.2.0-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "085e0305cfe6f16ab12d72e2024030f5d52674afad6911bb1eee207177b8a748"
+          },
+          "hash": "sha256=085e0305cfe6f16ab12d72e2024030f5d52674afad6911bb1eee207177b8a748"
+        }
+      }
+    }
+  ]
 }
