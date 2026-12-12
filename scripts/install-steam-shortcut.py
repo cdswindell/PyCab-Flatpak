@@ -192,7 +192,7 @@ def main():
         shutil.copyfile(ICON, artwork)
         print("Artwork package not found; installed fallback icon.")
     print("Steam shortcut and grid artwork ready. Restart Steam.")
-    print("In Steam: PyCab > Properties > Controller > Enable Steam Input, if needed.")
+    print("In Steam: PyCab > Properties > Controller > Disable Steam Input.")
 
 
 if __name__ == "__main__":
