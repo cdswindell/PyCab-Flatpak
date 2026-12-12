@@ -128,7 +128,7 @@ Restart Steam in Desktop Mode, or choose **Return to Gaming Mode**. Open **Libra
 
 Before selecting **Play**, open **PyCab > Properties > Controller** and set **Steam Input** to **Disable Steam Input**. Steam Input can interfere with touchscreen button releases and slider dragging in Gaming Mode; PyCab's physical joysticks, triggers, and buttons work without it. The installer cannot change this Steam per-shortcut setting automatically.
 
-Then select **Play**. The shortcut's target should be `/home/deck/.local/bin/pycab-steam`, not `/usr/bin/flatpak`. The host launcher avoids the white Tk window observed with direct Flatpak launching from Steam.
+Then select **Play**. The shortcut's target should be `/home/deck/.local/bin/pycab-steam`, not `/usr/bin/flatpak`. The host launcher handles in-program updates and relaunches outside the sandbox.
 
 For a separate graphical Desktop Mode test (not over SSH), run:
 
@@ -170,7 +170,7 @@ git pull --ff-only origin master
 ./install-release.sh
 ```
 
-`git pull` retrieves the latest installer scripts and artwork. `install-release.sh` downloads and verifies the latest published Flatpak, reinstalls it without deleting application data, and refreshes the Steam shortcut and artwork while preserving existing controller settings. GitHub CLI (`gh`) is not needed on the Deck. Updates do **not** occur automatically.
+`git pull` retrieves the latest installer scripts and artwork. `install-release.sh` downloads and verifies the latest published Flatpak, reinstalls it without deleting application data, and refreshes the Steam shortcut and artwork while preserving existing controller settings. GitHub CLI (`gh`) is not needed on the Deck. You can also request an update from **Update PyCab** in the application; the host launcher verifies and installs the replacement bundle. Updates are not installed automatically in the background.
 
 If you installed using the standalone ZIP instead, download the newest ZIP and rerun `bash install-bundle.sh` with Steam closed.
 

@@ -6,7 +6,7 @@
 
 **New Steam Deck?** Follow [the complete installation guide](INSTALL_STEAM_DECK.md), including optional SSH setup, Flatpak installation, Steam shortcut configuration, and controller testing.
 
-Steam Deck Flatpak packaging for PyCab, the controller for [PyTrain (PyLegacy)](https://github.com/cdswindell/PyLegacy). The Flatpak installs the `pytrain-ogr-deck` Python distribution rather than building PyLegacy source. See the [latest published PyCab release](https://github.com/cdswindell/PyCab-Flatpak/releases/latest) for the current release.
+Steam Deck Flatpak packaging for PyCab, the controller for [PyTrain (PyLegacy)](https://github.com/cdswindell/PyLegacy). The Flatpak launches the Qt interface from `pycab-qt-nogpio`, with `pytrain-ogr-nogpio` providing the PyTrain runtime. Release builds install exact published package versions; source-backed development builds are also available. See the [latest published PyCab release](https://github.com/cdswindell/PyCab-Flatpak/releases/latest) for the current release.
 
 ## Requirements
 
@@ -15,7 +15,7 @@ Steam Deck Flatpak packaging for PyCab, the controller for [PyTrain (PyLegacy)](
 - Reachable PyTrain server (client mode) or Lionel Base 3 (server mode).
 - Desktop Mode to exit Steam before the installer edits its library.
 
-Installing a published release does **not** build Python, Tcl/Tk, or PyTrain.
+Installing a published release does **not** require a Python environment or a local build.
 
 ## Install on a new Steam Deck (recommended)
 
@@ -45,7 +45,7 @@ The script fetches the **latest published GitHub release**, verifies its Flatpak
 
 Restart Steam or return to Gaming Mode, open **Library > Non-Steam > PyCab**, set **Properties > Controller > Disable Steam Input**, and select **Play**. The Flatpak installer cannot change Steam's per-shortcut controller setting. See [INSTALL_STEAM_DECK.md](INSTALL_STEAM_DECK.md) for complete setup, SSH, and client/server options.
 
-**Do not use `/usr/bin/flatpak` as the Steam shortcut target.** The installer configures `~/.local/bin/pycab-steam` to avoid a white Tk window seen with direct Flatpak launches from Steam.
+**Do not use `/usr/bin/flatpak` as the Steam shortcut target.** The installer configures `~/.local/bin/pycab-steam` to support in-program updates and relaunches outside the sandbox.
 
 ## Client and server modes
 
@@ -79,7 +79,7 @@ git pull --ff-only origin master
 ./install-release.sh
 ```
 
-`git pull` updates the installer and artwork; `install-release.sh` downloads and verifies the latest **published** Flatpak, reinstalls it without deleting application data, and refreshes Steam integration. The existing shortcut and controller settings are preserved. Updates are **manual**, not automatic.
+`git pull` updates the installer and artwork; `install-release.sh` downloads and verifies the latest **published** Flatpak, reinstalls it without deleting application data, and refreshes Steam integration. The existing shortcut and controller settings are preserved. You can also use **Update PyCab** in the application to request a verified update through the host launcher. Checks do not install updates automatically.
 
 ## Alternative: standalone ZIP (no Git)
 
@@ -96,50 +96,35 @@ bash install.sh --build
 
 To uninstall, remove the PyCab shortcut from Steam manually, then run `bash uninstall.sh` from a checkout, or `flatpak uninstall --user io.github.cdswindell.PyCab` if you only have the ZIP. Uninstalling the Flatpak does not remove its application data or Steam artwork automatically.
 
-## Script reference
+## Building and publishing
 
-See [RELEASE_AUTOMATION.md — Script reference](RELEASE_AUTOMATION.md#script-reference) for the purpose, host requirements, and usage of every repository shell script, including the CI build and packaging scripts.
+The release automation follows published `pycab-qt` and `pycab-qt-nogpio`
+versions. It resolves `pytrain-ogr-nogpio` through the GUI package requirement,
+then locks every dependency for Linux x86_64 and the bundled Python interpreter.
+See [RELEASE_AUTOMATION.md](RELEASE_AUTOMATION.md) for the initial Qt cutover,
+release setup, and recovery procedures.
 
-## Creating a release
+For a source-backed installation test, run `build-dev.sh` with the packaging
+branch and exact GUI/core release refs. The GitHub workflow produces an
+installable bundle and checksum without publishing a stable release.
 
-See [RELEASE_AUTOMATION.md](RELEASE_AUTOMATION.md) for the full workflow.
+For a published GUI version, run `./update-lock.sh GUI_VERSION FLATPAK_TAG` to
+prepare a release lock. Flatpak tags must advance beyond the installed version;
+when possible, the bundle version matches the GUI version. Never move an
+existing release tag. Packaging-only releases advance the bundle independently.
 
-On the development Mac, after tagging PyLegacy and publishing both PyPI
-distributions:
-
-```bash
-./publish-release.sh --dry-run
-./publish-release.sh
-```
-
-The script checks both PyPI distributions, regenerates the Linux dependency
-lock if the PyTrain version changed, and asks for explicit confirmation before
-pushing the PyCab release tag. GitHub Actions builds and publishes the Flatpak, checksum, and complete `PyCab-Installer.zip`.
-
-For **PyCab packaging-only changes** (documentation, launchers, manifest,
-installer, etc.) that do not change PyTrain, commit and push those changes to
-`master`, then run:
-
-```bash
-./publish-release.sh --rebuild --dry-run
-./publish-release.sh --rebuild
-```
-
-This creates a new immutable packaging revision such as `v2.12.4-1`
-without changing the pinned `pytrain-ogr-deck==2.12.4` version. Never move
-an existing release tag.
-
-A developer can also build locally with `bash build-release.sh` on a Linux host with Flatpak Builder.
+A developer can also build locally with `bash build-release.sh` on a Linux host
+with Flatpak Builder.
 
 ## Packaging and cache notes
 
 `requirements-lock.txt` pins the exact Linux/x86_64 Python environment used
-by GitHub Actions (Python 3.14.8). PyLegacy's `pyproject.toml` specifies the
-supported dependency ranges; the Flatpak lock pins the resolved versions.
+by GitHub Actions (Python 3.14.8). PyCab-Qt and PyLegacy specify the
+supported dependency ranges in their package metadata; the Flatpak lock pins the resolved versions.
 These are version locks, **not a hash-locked dependency set**.
 
-The Flatpak includes Tcl/Tk, Python, and PyTrain, so installation on the Deck
-does not compile them. It grants broad device access so pygame/SDL and
+The Flatpak includes Qt, Python, PyCab, and PyTrain, so installation on the Deck
+does not compile them. The launcher uses the Qt UI; the Tk Deck interface is retired. It grants broad device access so pygame/SDL and
 Deck-specific controls can access the required devices.
 
 From PyTrain 2.12.4 onward, the launcher sets `PYTRAIN_CACHE_DIR` to

@@ -9,6 +9,7 @@ gh auth status >/dev/null || { echo "ERROR: Run gh auth login first." >&2; exit 
 
 PYCAB_REF="${PYCAB_REF:-master}"
 PYLEGACY_REF="${PYLEGACY_REF:-master}"
+GUI_REF="${GUI_REF:-master}"
 REPO="cdswindell/PyCab-Flatpak"
 WORKFLOW="build-development.yml"
 
@@ -17,8 +18,8 @@ echo "Starting development build (PyCab: $PYCAB_REF; PyLegacy: $PYLEGACY_REF)...
 # gh workflow run does not return an ID, so use a unique dispatch input? The workflow
 # exposes only refs; identify our run by creation time and branch after dispatch.
 STARTED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-gh workflow run "$WORKFLOW" --repo "$REPO" --ref master \
-  -f "pycab_ref=$PYCAB_REF" -f "pylegacy_ref=$PYLEGACY_REF"
+gh workflow run "$WORKFLOW" --repo "$REPO" --ref "$PYCAB_REF" \
+  -f "pycab_ref=$PYCAB_REF" -f "pylegacy_ref=$PYLEGACY_REF" -f "gui_ref=$GUI_REF"
 
 echo "Waiting for the dispatched workflow to appear..."
 RUN_ID=""

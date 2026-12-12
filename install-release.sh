@@ -87,7 +87,7 @@ if [[ -n "$VERSION" ]]; then
 fi
 flatpak install --user --reinstall -y "$TMP/PyCab.flatpak"
 flatpak info --user io.github.cdswindell.PyCab
-flatpak run --command=/app/bin/python3 io.github.cdswindell.PyCab -c "from importlib.metadata import version; print('PyTrain:', version('pytrain-ogr-deck'))"
+flatpak run --command=/app/bin/python3 io.github.cdswindell.PyCab -c "from importlib.metadata import distributions; print('Installed application packages:'); print('\\n'.join(d.metadata['Name'] + ' ' + d.version for d in distributions() if d.metadata['Name'].lower().replace('_', '-') in ('pycab-qt-nogpio', 'pytrain-ogr-nogpio', 'pytrain-ogr-deck')))"
 # Use the host launcher packaged with the installed release.
 LAUNCHER_TMP="$TMP/pycab-steam"
 BUNDLED_LAUNCHER=false
