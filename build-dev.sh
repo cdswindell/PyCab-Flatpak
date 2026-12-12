@@ -47,11 +47,28 @@ ARTIFACT="$(gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" \
   --jq '[.artifacts[] | select(.expired == false and (.name | startswith("PyCab-development-v"))) | .name] | if length == 1 then .[0] else error("Expected exactly one development bundle artifact") end')"
 
 STAGING="$(mktemp -d "$ROOT/.pycab-development.XXXXXX")"
+INSTALLING=0
 cleanup() {
-  if [[ -d "$STAGING/previous" && ! -e "$ROOT/dist" ]]; then
-    mv "$STAGING/previous" "$ROOT/dist"
+  local status=$?
+  local restore_failed=0
+  if [[ "$INSTALLING" == 1 ]]; then
+    for name in PyCab.flatpak PyCab.flatpak.sha256 requirements-lock.txt release-inputs.json; do
+      if [[ -f "$STAGING/previous/$name" ]]; then
+        if ! mv -f "$STAGING/previous/$name" "$ROOT/dist/$name"; then
+          echo "ERROR: Could not restore dist/$name" >&2
+          restore_failed=1
+        fi
+      elif [[ ! -e "$STAGING/present/$name" && -e "$STAGING/changed/$name" ]]; then
+        rm -f "$ROOT/dist/$name"
+      fi
+    done
   fi
-  rm -rf "$STAGING"
+  if [[ "$restore_failed" == 1 ]]; then
+    echo "ERROR: Previous output files retained in $STAGING/previous for recovery." >&2
+  else
+    rm -rf "$STAGING"
+  fi
+  exit "$status"
 }
 trap cleanup EXIT
 DOWNLOAD="$STAGING/download"
@@ -87,11 +104,25 @@ actual = digest.hexdigest()
 if actual != match.group(1).lower():
     raise SystemExit("ERROR: Development bundle checksum verification failed")
 PY
-# Keep the previous download intact until download and checksum checks pass.
-if [[ -e "$ROOT/dist" ]]; then
-  mv "$ROOT/dist" "$STAGING/previous"
-fi
-mv "$READY" "$ROOT/dist"
+# Replace only this helper's four outputs; production installers and other dist
+# contents belong to the user. Roll back owned outputs if any installation fails.
+[[ ! -L "$ROOT/dist" ]] || { echo "ERROR: dist must not be a symbolic link." >&2; exit 1; }
+mkdir -p "$ROOT/dist" "$STAGING/previous" "$STAGING/present" "$STAGING/changed"
+for name in PyCab.flatpak PyCab.flatpak.sha256 requirements-lock.txt release-inputs.json; do
+  if [[ -e "$ROOT/dist/$name" || -L "$ROOT/dist/$name" ]]; then
+    [[ -f "$ROOT/dist/$name" && ! -L "$ROOT/dist/$name" ]] || { echo "ERROR: dist/$name must be a regular file." >&2; exit 1; }
+    touch "$STAGING/present/$name"
+  fi
+done
+INSTALLING=1
+for name in PyCab.flatpak PyCab.flatpak.sha256 requirements-lock.txt release-inputs.json; do
+  touch "$STAGING/changed/$name"
+  if [[ -e "$STAGING/present/$name" ]]; then
+    mv "$ROOT/dist/$name" "$STAGING/previous/$name"
+  fi
+  mv "$READY/$name" "$ROOT/dist/$name"
+done
+INSTALLING=0
 
 echo "Verified development Flatpak downloaded:"
 ls -lh "$ROOT/dist/PyCab.flatpak" "$ROOT/dist/PyCab.flatpak.sha256"

@@ -149,7 +149,15 @@ else:
 
 
 class DevelopmentDownloadTests(unittest.TestCase):
-    def run_download(self, *, return_url=True, checksum=True, fail_download=False):
+    def run_download(
+        self,
+        *,
+        return_url=True,
+        checksum=True,
+        fail_download=False,
+        fail_install=False,
+        previous_metadata=True,
+    ):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
@@ -159,6 +167,20 @@ class DevelopmentDownloadTests(unittest.TestCase):
         gh = tools / "gh"
         gh.write_text(FAKE_GH)
         gh.chmod(0o755)
+        if fail_install:
+            mover = tools / "mv"
+            mover.write_text(r"""#!/usr/bin/env python3
+import os
+import sys
+from pathlib import Path
+
+marker = Path(os.environ["FIXTURE_ROOT"]) / "install-failed-once"
+if sys.argv[1].endswith("/ready/release-inputs.json") and not marker.exists():
+    marker.touch()
+    raise SystemExit(6)
+os.execv("/bin/mv", ["mv", *sys.argv[1:]])
+""")
+            mover.chmod(0o755)
         artifact = root / "artifact"
         (artifact / "dist").mkdir(parents=True)
         payload = b"both development source wheels"
@@ -173,6 +195,12 @@ class DevelopmentDownloadTests(unittest.TestCase):
         (root / "dist/PyCab.flatpak").write_bytes(b"previous bundle")
         (root / "dist/PyCab.flatpak.sha256").write_text("previous checksum")
         (root / "dist/keep").write_text("previous extra file")
+        if previous_metadata:
+            (root / "dist/requirements-lock.txt").write_text("previous lock")
+            (root / "dist/release-inputs.json").write_text("previous inputs")
+        production = root / "dist/published-2.17.6"
+        production.mkdir()
+        (production / "PyCab.flatpak").write_bytes(b"production installer")
         environment = dict(
             os.environ,
             FIXTURE_ROOT=str(root),
@@ -204,6 +232,11 @@ class DevelopmentDownloadTests(unittest.TestCase):
         )
         self.assertTrue((root / "dist/requirements-lock.txt").is_file())
         self.assertTrue((root / "dist/release-inputs.json").is_file())
+        self.assertEqual((root / "dist/keep").read_text(), "previous extra file")
+        self.assertEqual(
+            (root / "dist/published-2.17.6/PyCab.flatpak").read_bytes(),
+            b"production installer",
+        )
         self.assertFalse(any(call[:2] == ["run", "list"] for call in calls))
         dispatch = next(call for call in calls if call[:2] == ["workflow", "run"])
         for name in ("pycab_ref", "gui_ref", "pylegacy_ref"):
@@ -224,6 +257,42 @@ class DevelopmentDownloadTests(unittest.TestCase):
         )
         self.assertTrue((root / "dist/keep").is_file())
         self.assertFalse(list(root.glob(".pycab-development.*")))
+
+    def test_partial_install_failure_rolls_back_only_owned_outputs(self):
+        for previous_metadata in (True, False):
+            with self.subTest(previous_metadata=previous_metadata):
+                root, result, _ = self.run_download(
+                    fail_install=True, previous_metadata=previous_metadata
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertTrue((root / "install-failed-once").is_file())
+                self.assertEqual(
+                    (root / "dist/PyCab.flatpak").read_bytes(), b"previous bundle"
+                )
+                self.assertEqual(
+                    (root / "dist/PyCab.flatpak.sha256").read_text(),
+                    "previous checksum",
+                )
+                if previous_metadata:
+                    self.assertEqual(
+                        (root / "dist/requirements-lock.txt").read_text(),
+                        "previous lock",
+                    )
+                    self.assertEqual(
+                        (root / "dist/release-inputs.json").read_text(),
+                        "previous inputs",
+                    )
+                else:
+                    self.assertFalse((root / "dist/requirements-lock.txt").exists())
+                    self.assertFalse((root / "dist/release-inputs.json").exists())
+                self.assertEqual(
+                    (root / "dist/keep").read_text(), "previous extra file"
+                )
+                self.assertEqual(
+                    (root / "dist/published-2.17.6/PyCab.flatpak").read_bytes(),
+                    b"production installer",
+                )
+                self.assertFalse(list(root.glob(".pycab-development.*")))
 
     def test_partial_download_failure_preserves_previous_download(self):
         root, result, _ = self.run_download(fail_download=True)
