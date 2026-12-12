@@ -3,10 +3,11 @@
 Historical cutover notes follow. As of December 12, 2026, both 2.17.7 GUI
 packages passed release verification and were published, and the installed Qt
 bundle passed initial Steam Deck launch, Quit, local Restart, and remote Restart
-checks. Automatic publication is being enabled for 2.17.7. The temporary
+checks. Automatic publication is enabled; the full 2.17.7 publication chain passed. The temporary
 ENABLE_QT_RELEASES variable has been removed; use GitHub Actions to disable the
 automatic-release workflow when publication needs to be paused. See
-[RELEASE_AUTOMATION.md](RELEASE_AUTOMATION.md) for current operation.
+[RELEASE_AUTOMATION.md](RELEASE_AUTOMATION.md) for current operation. The stable
+Qt release is [v2.17.7](https://github.com/cdswindell/PyCab-Flatpak/releases/tag/v2.17.7).
 
 This draft changes the payload to `pycab-qt-nogpio` with its sole core dependency
 `pytrain-ogr-nogpio`. The identity remains io.github.cdswindell.PyCab. The host
