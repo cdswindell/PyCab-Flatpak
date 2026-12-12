@@ -6,7 +6,7 @@ ifaddr==0.2.0
 packaging==26.4
 pillow==13.0.0
 psutil==7.2.2
-pycab-qt-nogpio==2.17.6
+pycab-qt-nogpio==2.17.7
 pygame-ce==2.5.8
 pyserial==3.5
 pyside6==6.12.1
