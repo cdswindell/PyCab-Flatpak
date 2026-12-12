@@ -24,8 +24,9 @@ records core/GUI/bundle identities and downloaded artifact hashes.
    the flatpak-production environment. The GUI repository needs PYCAB_DISPATCH_TOKEN
    with permission to dispatch this repository. No token is stored in source.
 
-Automatic releases listen for pycab-qt-release events, with scheduled polling as
-recovery. They verify both published GUI variants, resolve a fresh Linux x86_64
+Automatic releases listen for pycab-qt-release events, with weekly polling on
+Sunday at 09:17 UTC as recovery. Release notifications still trigger an immediate
+check. They verify both published GUI variants, resolve a fresh Linux x86_64
 Python 3.14.8 lock, commit its exact inputs, select a newer bundle tag, and dispatch
 release.yml. The old legacy lock is intentionally refused until regenerated.
 
