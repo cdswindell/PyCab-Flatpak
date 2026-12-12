@@ -7,7 +7,9 @@ import re
 import subprocess
 import sys
 import tempfile
+import urllib.request
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 def requested_requirements(gui_version, flatpak_tag, wheels=None):
@@ -45,6 +47,42 @@ def requested_requirements(gui_version, flatpak_tag, wheels=None):
     return [str(path.resolve()) for path in paths], versions
 
 
+def published_gui_requirement(gui_version):
+    """Use the released wheel without waiting for a cached pip index to refresh."""
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", gui_version):
+        raise ValueError("Use a stable numeric GUI version")
+    with urllib.request.urlopen(
+        f"https://pypi.org/pypi/pycab-qt-nogpio/{gui_version}/json", timeout=30
+    ) as response:
+        release = json.load(response)
+    if release["info"]["version"] != gui_version:
+        raise ValueError("Published GUI metadata does not match the requested version")
+    filename = f"pycab_qt_nogpio-{gui_version}-py3-none-any.whl"
+    wheels = [
+        item
+        for item in release["urls"]
+        if item.get("filename") == filename
+        and item.get("packagetype") == "bdist_wheel"
+        and not item.get("yanked")
+    ]
+    if len(wheels) != 1:
+        raise ValueError("Expected one usable published universal GUI wheel")
+    artifact = wheels[0]
+    url = artifact["url"]
+    parsed = urlsplit(url)
+    digest = artifact.get("digests", {}).get("sha256", "")
+    if (
+        parsed.scheme != "https"
+        or parsed.netloc != "files.pythonhosted.org"
+        or not parsed.path.endswith("/" + filename)
+        or parsed.query
+        or parsed.fragment
+        or not re.fullmatch(r"[0-9a-fA-F]{64}", digest)
+    ):
+        raise ValueError("Invalid published GUI wheel URL or SHA-256")
+    return f"pycab-qt-nogpio @ {url}#sha256={digest}"
+
+
 def validate_resolved_versions(pins, gui_version, source_versions):
     """Reject a different resolved GUI or core before writing either lock file."""
     if pins.get("pycab-qt-nogpio") != gui_version:
@@ -74,6 +112,8 @@ def main():
         or sys.version_info[:2] != (3, 14)
     ):
         parser.error("Resolve this lock on Linux x86_64 using Python 3.14")
+    if args.wheels is None:
+        requirements = [published_gui_requirement(args.gui_version)]
     with tempfile.TemporaryDirectory(prefix="pycab-lock-") as temporary:
         env = Path(temporary)
         subprocess.run([sys.executable, "-m", "venv", str(env)], check=True)
