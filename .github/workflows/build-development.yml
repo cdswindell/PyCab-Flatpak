@@ -1,22 +1,28 @@
 name: Build Development Flatpak
+run-name: Development Flatpak ${{ inputs.request_id }}
 
 on:
   workflow_dispatch:
     inputs:
+      request_id:
+        description: "Optional identifier used by build-dev.sh to locate its exact run"
+        required: false
+        default: ""
+        type: string
       pycab_ref:
         description: "PyCab-Flatpak branch, tag, or commit to build"
         required: true
-        default: "codex/qt-flatpak-development"
+        default: "master"
         type: string
       gui_ref:
         description: "PyCab-Qt branch, tag, or commit to package"
         required: true
-        default: "2.17.6"
+        default: "master"
         type: string
       pylegacy_ref:
         description: "PyLegacy branch, tag, or commit to package"
         required: true
-        default: "2.17.6"
+        default: "master"
         type: string
 
 permissions:
@@ -35,6 +41,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           ref: ${{ inputs.pycab_ref }}
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Checkout PyLegacy source
@@ -60,6 +67,9 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.14.8"
+
+      - name: Install source-wheel build tools
+        run: python -m pip install --upgrade build setuptools-scm
 
       - name: Validate the Qt cutover tooling
         run: |
@@ -139,7 +149,6 @@ jobs:
 
       - name: Build both development wheels and resolve target lock
         run: |
-          python -m pip install --upgrade build setuptools-scm
           mkdir -p dev-wheels
           (cd pylegacy-source && python scripts/build_nogpio.py --allow-local-version -o ../dev-wheels)
           (cd gui-source && python scripts/build_nogpio.py)

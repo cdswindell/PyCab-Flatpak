@@ -87,7 +87,7 @@ If you prefer not to clone the repository, download `PyCab-Installer.zip` from t
 
 ## Developer installation and removal
 
-`install.sh` is a **developer/checkout-oriented** alternative, not the recommended first-install procedure. By default it downloads the latest Flatpak without the release checksum verification performed by `install-release.sh` or `install-bundle.sh`. With `--build`, it builds locally using Flatpak Builder.
+`install.sh` is a **developer/checkout-oriented** alternative, not the recommended first-install procedure. By default it downloads the latest Flatpak without the release checksum verification performed by `install-release.sh` or `install-bundle.sh`. With `--build`, it builds locally using Flatpak Builder and the checked-in published-package lock. To test development versions of both PyCab and PyTrain, use the [source-backed development build](#build-development-versions-of-pycab-and-pytrain) instead.
 
 ```bash
 # On Steam Deck, from a repository checkout:
@@ -104,9 +104,35 @@ then locks every dependency for Linux x86_64 and the bundled Python interpreter.
 See [RELEASE_AUTOMATION.md](RELEASE_AUTOMATION.md) for the initial Qt cutover,
 release setup, and recovery procedures.
 
-For a source-backed installation test, run `build-dev.sh` with the packaging
-branch and exact GUI/core release refs. The GitHub workflow produces an
-installable bundle and checksum without publishing a stable release.
+### Build development versions of PyCab and PyTrain
+
+Development builds compile **both** PyCab-Qt and PyTrain from their selected
+GitHub sources. From this packaging checkout, use GitHub CLI (`gh`) with access
+to the repository's Actions workflows:
+
+```bash
+PYCAB_REF=master GUI_REF=master PYLEGACY_REF=master ./build-dev.sh
+```
+
+`PYCAB_REF` selects this Flatpak repository, `GUI_REF` selects
+[`cdswindell/PyCab-Qt`](https://github.com/cdswindell/PyCab-Qt), and
+`PYLEGACY_REF` selects
+[`cdswindell/PyLegacy`](https://github.com/cdswindell/PyLegacy). The example tests
+current development code from all three repositories; neither Python package
+has to be published to PyPI first. Use compatible development refs when testing
+changes across the GUI and core together.
+
+The helper starts and watches **Build Development Flatpak**, downloads its
+versioned development artifact, and verifies the checksum. It normalizes the
+artifact's nested layout into local `dist/PyCab.flatpak` and
+`dist/PyCab.flatpak.sha256`, alongside the exact dependency lock and release-input
+metadata. A direct download from GitHub keeps the artifact's nested `dist/`
+directory. The development workflow does not create a stable GitHub release or
+publish Python packages.
+See [development build instructions](RELEASE_AUTOMATION.md#development) for direct
+workflow commands, branch/tag/commit selection, version checks, and testing limits.
+
+### Build published versions
 
 For a published GUI version, run `./update-lock.sh GUI_VERSION FLATPAK_TAG` to
 prepare a release lock. Flatpak tags must advance beyond the installed version;

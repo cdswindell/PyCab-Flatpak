@@ -1,4 +1,4 @@
-"""Resolve published Qt dependencies on the Flatpak target interpreter/architecture."""
+"""Resolve published packages or both development wheels on the Flatpak target."""
 
 import argparse
 import json
@@ -10,14 +10,64 @@ import tempfile
 from pathlib import Path
 
 
+def requested_requirements(gui_version, flatpak_tag, wheels=None):
+    """Keep published releases stable and bind development to both source wheels."""
+    if wheels is None:
+        if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", gui_version):
+            raise ValueError("Use a stable numeric GUI version for published packages")
+        if "-dev." in flatpak_tag:
+            raise ValueError("Development bundles require both source wheels")
+        return [f"pycab-qt-nogpio=={gui_version}"], {}
+    # Production resolution remains standard-library-only. The development workflow
+    # installs build tools, including packaging, before resolving source wheels.
+    from packaging.utils import parse_wheel_filename
+    from packaging.version import Version
+
+    if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+-dev\.[1-9][0-9]*", flatpak_tag):
+        raise ValueError("Source wheels require a distinct development bundle tag")
+    requested = Version(gui_version)
+    paths = sorted(wheels.glob("*.whl"))
+    expected = {"pycab-qt-nogpio", "pytrain-ogr-nogpio"}
+    versions = {}
+    for path in paths:
+        name, version, _, _ = parse_wheel_filename(path.name)
+        if name not in expected or name in versions:
+            raise ValueError(
+                "Development builds require exactly one GUI and one core wheel"
+            )
+        versions[name] = str(version)
+    if set(versions) != expected:
+        raise ValueError(
+            "Development builds require exactly one GUI and one core wheel"
+        )
+    if Version(versions["pycab-qt-nogpio"]) != requested:
+        raise ValueError("The GUI source wheel does not match the requested version")
+    return [str(path.resolve()) for path in paths], versions
+
+
+def validate_resolved_versions(pins, gui_version, source_versions):
+    """Reject a different resolved GUI or core before writing either lock file."""
+    if pins.get("pycab-qt-nogpio") != gui_version:
+        raise ValueError("The resolved GUI does not match the requested version")
+    for name, version in source_versions.items():
+        if pins.get(name) != version:
+            raise ValueError(f"The resolved {name} does not match its source wheel")
+    if "pytrain-ogr-nogpio" not in pins:
+        raise ValueError("The resolved payload is missing pytrain-ogr-nogpio")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("gui_version")
     parser.add_argument("flatpak_tag")
     parser.add_argument("--wheels", type=Path)
     args = parser.parse_args()
-    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", args.gui_version):
-        parser.error("Use a stable numeric GUI version")
+    try:
+        requirements, source_versions = requested_requirements(
+            args.gui_version, args.flatpak_tag, args.wheels
+        )
+    except ValueError as error:
+        parser.error(str(error))
     if (
         platform.system() != "Linux"
         or platform.machine() != "x86_64"
@@ -28,15 +78,6 @@ def main():
         env = Path(temporary)
         subprocess.run([sys.executable, "-m", "venv", str(env)], check=True)
         python = str(env / "bin/python")
-        requirements = [f"pycab-qt-nogpio=={args.gui_version}"]
-        if args.wheels:
-            requirements = [
-                str(path.resolve()) for path in sorted(args.wheels.glob("*.whl"))
-            ]
-            if len(requirements) != 2:
-                parser.error(
-                    "Development builds require exactly one GUI and one core wheel"
-                )
         report = env / "report.json"
         subprocess.run(
             [python, "-m", "pip", "install", "--report", str(report), *requirements],
@@ -45,6 +86,7 @@ def main():
         subprocess.run([python, "-m", "pip", "check"], check=True)
         code = "import importlib.metadata as m, json; print(json.dumps({d.metadata['Name'].lower().replace('_','-'): d.version for d in m.distributions() if d.metadata['Name'].lower() != 'pip'}))"
         pins = json.loads(subprocess.check_output([python, "-c", code], text=True))
+        validate_resolved_versions(pins, args.gui_version, source_versions)
         if any(
             name in pins
             for name in (
