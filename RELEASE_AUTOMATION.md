@@ -20,9 +20,11 @@ records core/GUI/bundle identities and downloaded artifact hashes.
    source-backed build-development.yml for pre-publication acceptance.
 5. Test the development bundle on Steam Deck: client/server modes, arguments,
    controller input, fonts, Quit, Restart, Update and failed-update recovery.
-6. After acceptance, enable repository variable ENABLE_QT_RELEASES=true and configure
-   the flatpak-production environment. The GUI repository needs PYCAB_DISPATCH_TOKEN
-   with permission to dispatch this repository. No token is stored in source.
+6. After acceptance, enable the automatic-release workflow in GitHub Actions.
+   The GUI repository needs PYCAB_DISPATCH_TOKEN with permission to dispatch this
+   repository. No token is stored in source. The job uses the flatpak-production
+   environment. Disable the workflow in Actions to pause automatic publication;
+   the temporary ENABLE_QT_RELEASES cutover variable is no longer used.
 
 Automatic releases listen for pycab-qt-release events, with weekly polling on
 Sunday at 09:17 UTC as recovery. Release notifications still trigger an immediate

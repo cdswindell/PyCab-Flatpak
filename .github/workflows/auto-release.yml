@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    # Enable after the first Qt bundle has passed physical platform acceptance.
-    if: github.ref == 'refs/heads/master' && vars.ENABLE_QT_RELEASES == 'true'
+    # Qt cutover accepted; pause publication by disabling this workflow.
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
     environment: flatpak-production
     steps:
