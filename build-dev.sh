@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Trigger a development Flatpak build on GitHub and download its bundle on this Mac.
+# Build both development sources on GitHub and download the verified bundle.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,37 +12,87 @@ PYLEGACY_REF="${PYLEGACY_REF:-master}"
 GUI_REF="${GUI_REF:-master}"
 REPO="cdswindell/PyCab-Flatpak"
 WORKFLOW="build-development.yml"
+REQUEST_ID="pycab-$(date -u +%Y%m%dT%H%M%SZ)-$$-$RANDOM-$RANDOM"
 
-echo "Starting development build (PyCab: $PYCAB_REF; PyLegacy: $PYLEGACY_REF)..."
-# Capture the run ID from the API instead of guessing which concurrent run is ours.
-# gh workflow run does not return an ID, so use a unique dispatch input? The workflow
-# exposes only refs; identify our run by creation time and branch after dispatch.
-STARTED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-gh workflow run "$WORKFLOW" --repo "$REPO" --ref "$PYCAB_REF" \
-  -f "pycab_ref=$PYCAB_REF" -f "pylegacy_ref=$PYLEGACY_REF" -f "gui_ref=$GUI_REF"
-
-echo "Waiting for the dispatched workflow to appear..."
+echo "Starting development build (Flatpak: $PYCAB_REF; PyCab-Qt: $GUI_REF; PyTrain: $PYLEGACY_REF)..."
+DISPATCH_OUTPUT="$(gh workflow run "$WORKFLOW" --repo "$REPO" --ref "$PYCAB_REF" \
+  -f "pycab_ref=$PYCAB_REF" -f "pylegacy_ref=$PYLEGACY_REF" -f "gui_ref=$GUI_REF" \
+  -f "request_id=$REQUEST_ID")"
+printf '%s\n' "$DISPATCH_OUTPUT"
+# Recent gh versions return the dispatched run URL. Older versions can locate
+# only our unique run-name, never a different concurrently dispatched build.
 RUN_ID=""
-for attempt in {1..30}; do
-  RUN_ID="$(gh run list --repo "$REPO" --workflow "$WORKFLOW" --event workflow_dispatch \
-    --limit 20 --json databaseId,createdAt \
-    --jq "[.[] | select(.createdAt >= \"$STARTED\")] | sort_by(.createdAt) | last | .databaseId // empty")"
-  [[ -n "$RUN_ID" ]] && break
-  sleep 2
-done
-[[ -n "$RUN_ID" ]] || { echo "ERROR: Could not locate the dispatched workflow run." >&2; exit 1; }
+RUN_URL_PATTERN="^https://github\.com/$REPO/actions/runs/([0-9]+)\$"
+while IFS= read -r line; do
+  if [[ "$line" =~ $RUN_URL_PATTERN ]]; then
+    [[ -z "$RUN_ID" ]] || { echo "ERROR: Dispatch returned multiple run URLs." >&2; exit 1; }
+    RUN_ID="${BASH_REMATCH[1]}"
+  fi
+done <<< "$DISPATCH_OUTPUT"
+if [[ -z "$RUN_ID" ]]; then
+  echo "Waiting for the dispatched workflow to appear..."
+  for attempt in {1..30}; do
+    RUN_ID="$(gh run list --repo "$REPO" --workflow "$WORKFLOW" --event workflow_dispatch \
+      --limit 100 --json databaseId,displayTitle \
+      --jq "[.[] | select(.displayTitle == \"Development Flatpak $REQUEST_ID\")] | if length == 1 then .[0].databaseId else empty end")"
+    [[ -n "$RUN_ID" ]] && break
+    sleep 2
+  done
+fi
+[[ "$RUN_ID" =~ ^[0-9]+$ ]] || { echo "ERROR: Could not identify the dispatched workflow run." >&2; exit 1; }
 
 echo "Watching GitHub Actions run $RUN_ID..."
 gh run watch "$RUN_ID" --repo "$REPO" --exit-status
+ARTIFACT="$(gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" \
+  --jq '[.artifacts[] | select(.expired == false and (.name | startswith("PyCab-development-v"))) | .name] | if length == 1 then .[0] else error("Expected exactly one development bundle artifact") end')"
 
-mkdir -p "$ROOT/dist"
-rm -f "$ROOT/dist/PyCab.flatpak" "$ROOT/dist/PyCab.flatpak.sha256"
-ARTIFACT="$(gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[].name | select(startswith("PyCab-development-v"))' | head -n 1)"
-[[ -n "$ARTIFACT" ]] || { echo "ERROR: Development bundle artifact not found." >&2; exit 1; }
+STAGING="$(mktemp -d "$ROOT/.pycab-development.XXXXXX")"
+cleanup() {
+  if [[ -d "$STAGING/previous" && ! -e "$ROOT/dist" ]]; then
+    mv "$STAGING/previous" "$ROOT/dist"
+  fi
+  rm -rf "$STAGING"
+}
+trap cleanup EXIT
+DOWNLOAD="$STAGING/download"
+READY="$STAGING/ready"
+mkdir -p "$READY"
 echo "Downloading $ARTIFACT..."
-gh run download "$RUN_ID" --repo "$REPO" \
-  --name "$ARTIFACT" --dir "$ROOT/dist"
+gh run download "$RUN_ID" --repo "$REPO" --name "$ARTIFACT" --dir "$DOWNLOAD"
+# upload-artifact preserves the common-root layout: bundle files are under dist/.
+for name in PyCab.flatpak PyCab.flatpak.sha256; do
+  [[ -f "$DOWNLOAD/dist/$name" && ! -L "$DOWNLOAD/dist/$name" ]] || { echo "ERROR: Missing artifact dist/$name" >&2; exit 1; }
+  cp "$DOWNLOAD/dist/$name" "$READY/$name"
+done
+for name in requirements-lock.txt release-inputs.json; do
+  [[ -f "$DOWNLOAD/$name" && ! -L "$DOWNLOAD/$name" ]] || { echo "ERROR: Missing artifact $name" >&2; exit 1; }
+  cp "$DOWNLOAD/$name" "$READY/$name"
+done
+python3 - "$READY" <<'PY'
+import hashlib
+import re
+import sys
+from pathlib import Path
 
-echo "Development Flatpak downloaded:"
+root = Path(sys.argv[1])
+checksum = (root / "PyCab.flatpak.sha256").read_text()
+match = re.fullmatch(r"([0-9a-fA-F]{64}) [ *]PyCab\.flatpak\n?", checksum)
+if match is None:
+    raise SystemExit("ERROR: Invalid development bundle checksum file")
+digest = hashlib.sha256()
+with (root / "PyCab.flatpak").open("rb") as bundle:
+    for block in iter(lambda: bundle.read(1024 * 1024), b""):
+        digest.update(block)
+actual = digest.hexdigest()
+if actual != match.group(1).lower():
+    raise SystemExit("ERROR: Development bundle checksum verification failed")
+PY
+# Keep the previous download intact until download and checksum checks pass.
+if [[ -e "$ROOT/dist" ]]; then
+  mv "$ROOT/dist" "$STAGING/previous"
+fi
+mv "$READY" "$ROOT/dist"
+
+echo "Verified development Flatpak downloaded:"
 ls -lh "$ROOT/dist/PyCab.flatpak" "$ROOT/dist/PyCab.flatpak.sha256"
 echo "Copy to Deck: scp dist/PyCab.flatpak deck@steamdeck:~/"
