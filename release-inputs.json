@@ -1,20 +1,20 @@
 {
-  "gui_version": "2.17.7",
+  "gui_version": "2.17.8",
   "core_version": "2.17.6",
-  "flatpak_tag": "v2.17.7",
+  "flatpak_tag": "v2.17.8",
   "python": "3.14.8",
   "architecture": "x86_64",
   "artifacts": [
     {
       "name": "pycab-qt-nogpio",
-      "version": "2.17.7",
+      "version": "2.17.8",
       "artifact": {
-        "url": "https://files.pythonhosted.org/packages/69/be/47f569fe5147872aedd2aa5a98780493635f9ebb0bc2bd06e072afaae9ba/pycab_qt_nogpio-2.17.7-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/8f/e9/8c2ef1a79aa86dba5c8fe1760d1168f5b9a71197d7f8d8ea6753abd477d3/pycab_qt_nogpio-2.17.8-py3-none-any.whl",
         "archive_info": {
           "hashes": {
-            "sha256": "c757679b41904bf48642b3b26e11876c3f114952c902afebeb417a76430232e9"
+            "sha256": "11ef123a934931d057a30e8f0ffa3588479584e342167e4d8e9d48c86f1de168"
           },
-          "hash": "sha256=c757679b41904bf48642b3b26e11876c3f114952c902afebeb417a76430232e9"
+          "hash": "sha256=11ef123a934931d057a30e8f0ffa3588479584e342167e4d8e9d48c86f1de168"
         }
       }
     },
