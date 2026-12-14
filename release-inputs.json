@@ -1,20 +1,20 @@
 {
-  "gui_version": "2.17.9",
-  "core_version": "2.17.10",
-  "flatpak_tag": "v2.17.9",
+  "gui_version": "2.17.11",
+  "core_version": "2.17.11",
+  "flatpak_tag": "v2.17.11",
   "python": "3.14.8",
   "architecture": "x86_64",
   "artifacts": [
     {
       "name": "pycab-qt-nogpio",
-      "version": "2.17.9",
+      "version": "2.17.11",
       "artifact": {
-        "url": "https://files.pythonhosted.org/packages/2b/2f/ac9a94262e3714d951d1f5795e56f907d115ec856cd1c12a9d819042d074/pycab_qt_nogpio-2.17.9-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/98/a7/88152a2aa79eb85a6f0cf71621d46bb81743867f6216b2afd1ba826651b7/pycab_qt_nogpio-2.17.11-py3-none-any.whl",
         "archive_info": {
           "hashes": {
-            "sha256": "fda3cb85a545933ce7e67097c25efb1698b9f99edfe842383a6ac2e5ceb9c385"
+            "sha256": "f66b29af816646dafe3aab14b9e91fbecd302afd9013128bf18658cdac1d5597"
           },
-          "hash": "sha256=fda3cb85a545933ce7e67097c25efb1698b9f99edfe842383a6ac2e5ceb9c385"
+          "hash": "sha256=f66b29af816646dafe3aab14b9e91fbecd302afd9013128bf18658cdac1d5597"
         }
       }
     },
@@ -98,14 +98,14 @@
     },
     {
       "name": "pytrain-ogr-nogpio",
-      "version": "2.17.10",
+      "version": "2.17.11",
       "artifact": {
-        "url": "https://files.pythonhosted.org/packages/56/1c/75dac2a1a59eade4d0283c25aabf00528ab45fc8312167127c86180ab999/pytrain_ogr_nogpio-2.17.10-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/a4/d4/d26bc13744917eef99fc741257762cbda32d1e6408bc45859cabca8d3725/pytrain_ogr_nogpio-2.17.11-py3-none-any.whl",
         "archive_info": {
           "hashes": {
-            "sha256": "5f1c7c73f4c077ac635a97227e9a0836d4bdc4145879d60aa3ffa3827d293822"
+            "sha256": "2c959168d6d0b33d9bb1b39d74a9b3c186f75f8e73cdf421fd34cab7f7deaa19"
           },
-          "hash": "sha256=5f1c7c73f4c077ac635a97227e9a0836d4bdc4145879d60aa3ffa3827d293822"
+          "hash": "sha256=2c959168d6d0b33d9bb1b39d74a9b3c186f75f8e73cdf421fd34cab7f7deaa19"
         }
       }
     },
