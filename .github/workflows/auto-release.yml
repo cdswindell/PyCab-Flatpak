@@ -18,11 +18,11 @@ jobs:
     runs-on: ubuntu-24.04
     environment: flatpak-production
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: master
           fetch-depth: 0
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14.8"
       - name: Select independent GUI and bundle versions

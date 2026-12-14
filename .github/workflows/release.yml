@@ -13,9 +13,9 @@ jobs:
   flatpak:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14.8"
       - name: Validate independent Qt/core lock
@@ -24,7 +24,7 @@ jobs:
       # Cache the user Flatpak installation containing Platform and SDK.
       # Keep apt installation separate: executables belong to the runner OS.
       - name: Restore Flatpak SDK and runtime
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.local/share/flatpak
           key: flatpak-sdk-ubuntu2404-x86_64-26.08-v1
@@ -46,7 +46,7 @@ jobs:
       # A unique key saves the refreshed cache on each run; restore-keys selects
       # the newest compatible cache. flatpak-builder validates module inputs.
       - name: Restore Flatpak Builder cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: .flatpak-builder
           key: flatpak-builder-ubuntu2404-x86_64-${{ hashFiles('io.github.cdswindell.PyCab.yml') }}-${{ github.run_id }}
@@ -75,7 +75,7 @@ jobs:
         run: bash package-installer.sh
 
       - name: Upload workflow artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: PyCab-flatpak
           path: |
@@ -85,7 +85,7 @@ jobs:
 
       - name: Publish GitHub release assets
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             dist/PyCab.flatpak

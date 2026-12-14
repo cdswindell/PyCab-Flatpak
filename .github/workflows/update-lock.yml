@@ -14,15 +14,15 @@ jobs:
   lock:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14.8"
       - env:
           GUI_VERSION: ${{ inputs.gui_version }}
           FLATPAK_TAG: ${{ inputs.flatpak_tag }}
         run: python scripts/resolve-qt-lock.py "$GUI_VERSION" "$FLATPAK_TAG" && python scripts/validate-qt-lock.py
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: requirements-lock
           path: |

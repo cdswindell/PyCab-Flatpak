@@ -38,14 +38,14 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout PyCab Flatpak source
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.pycab_ref }}
           fetch-depth: 0
           persist-credentials: false
 
       - name: Checkout PyLegacy source
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           repository: cdswindell/PyLegacy
           ref: ${{ inputs.pylegacy_ref }}
@@ -55,7 +55,7 @@ jobs:
           persist-credentials: false
 
       - name: Checkout PyCab-Qt source
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           repository: cdswindell/PyCab-Qt
           ref: ${{ inputs.gui_ref }}
@@ -64,7 +64,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Python 3.14
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: "3.14.8"
 
@@ -159,7 +159,7 @@ jobs:
           echo "PYCAB_GUI_COMMIT=$(git -C gui-source rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: Restore Flatpak SDK and runtime
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.local/share/flatpak
           key: flatpak-sdk-ubuntu2404-x86_64-26.08-v1
@@ -174,7 +174,7 @@ jobs:
       # Reuse downloaded sources and module builds across release and dev runs.
       # The run-specific key permits saving refreshed caches after each build.
       - name: Restore Flatpak Builder cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: .flatpak-builder
           key: flatpak-builder-ubuntu2404-x86_64-${{ hashFiles('io.github.cdswindell.PyCab.yml') }}-${{ github.run_id }}
@@ -188,7 +188,7 @@ jobs:
         run: bash build-release.sh
 
       - name: Upload development bundle
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: PyCab-development-${{ env.PYCAB_RELEASE_TAG }}
           if-no-files-found: error

@@ -3,6 +3,7 @@
 [![Latest Release](https://img.shields.io/github/v/release/cdswindell/PyCab-Flatpak?label=Latest%20Release)](https://github.com/cdswindell/PyCab-Flatpak/releases/latest)
 [![Release Build](https://github.com/cdswindell/PyCab-Flatpak/actions/workflows/release.yml/badge.svg)](https://github.com/cdswindell/PyCab-Flatpak/actions/workflows/release.yml)
 [![PyTrain Version](https://img.shields.io/github/v/tag/cdswindell/PyLegacy?label=PyTrain)](https://github.com/cdswindell/PyLegacy/tags)
+[![PyCab-Qt Version](https://img.shields.io/github/v/tag/cdswindell/PyCab-Qt?label=PyCab-Qt)](https://github.com/cdswindell/PyCab-Qt/tags)
 
 **New Steam Deck?** Follow [the complete installation guide](INSTALL_STEAM_DECK.md), including optional SSH setup, Flatpak installation, Steam shortcut configuration, and controller testing.
 
