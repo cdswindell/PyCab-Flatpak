@@ -1,20 +1,20 @@
 {
-  "gui_version": "2.17.15",
-  "core_version": "2.17.14",
-  "flatpak_tag": "v2.17.15",
+  "gui_version": "2.17.16",
+  "core_version": "2.17.16",
+  "flatpak_tag": "v2.17.16",
   "python": "3.14.8",
   "architecture": "x86_64",
   "artifacts": [
     {
       "name": "pycab-qt-nogpio",
-      "version": "2.17.15",
+      "version": "2.17.16",
       "artifact": {
-        "url": "https://files.pythonhosted.org/packages/cf/53/fe2e5987f17b8f5bd952ec1cb0c0ebcc95cb401846c87b038e20abcbeeee/pycab_qt_nogpio-2.17.15-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/86/de/d13740eb870eff5caff59bd92abd8a137944bbc3e7d7f0c43f7849793ebb/pycab_qt_nogpio-2.17.16-py3-none-any.whl",
         "archive_info": {
           "hashes": {
-            "sha256": "331a7bf1332f6cfb416037e7f1cd4cd2e84c002803eeeb237789b0a53de58af5"
+            "sha256": "9d683da96767aa71a566dcf387b5ddcc6e7324838574433778475695c45601b3"
           },
-          "hash": "sha256=331a7bf1332f6cfb416037e7f1cd4cd2e84c002803eeeb237789b0a53de58af5"
+          "hash": "sha256=9d683da96767aa71a566dcf387b5ddcc6e7324838574433778475695c45601b3"
         }
       }
     },
@@ -98,14 +98,14 @@
     },
     {
       "name": "pytrain-ogr-nogpio",
-      "version": "2.17.14",
+      "version": "2.17.16",
       "artifact": {
-        "url": "https://files.pythonhosted.org/packages/de/e2/4da4c8b3811834873047089405b6d38c7da9ee9c34a12601aa7c0ef785cb/pytrain_ogr_nogpio-2.17.14-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/15/ba/da08c83442d2c6f347cb012b00a3390136ead5833547d4de88c21fd39a58/pytrain_ogr_nogpio-2.17.16-py3-none-any.whl",
         "archive_info": {
           "hashes": {
-            "sha256": "0539a6cad8f6e1f6f818716a5e061e6287e259350324b10bbb615e69ff443551"
+            "sha256": "db03de6e19a68e460c8b2c7c16489eb5cce36faab1054d9da0202f87c4a0c416"
           },
-          "hash": "sha256=0539a6cad8f6e1f6f818716a5e061e6287e259350324b10bbb615e69ff443551"
+          "hash": "sha256=db03de6e19a68e460c8b2c7c16489eb5cce36faab1054d9da0202f87c4a0c416"
         }
       }
     },
