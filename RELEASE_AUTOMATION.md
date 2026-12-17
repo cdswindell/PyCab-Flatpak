@@ -10,6 +10,28 @@ The bundle version must always increase.
 requirements-lock.txt pins exact target-platform dependencies, and release-inputs.json
 records core/GUI/bundle identities and downloaded artifact hashes.
 
+## Maintenance versions
+
+Stable GUI packages and Flatpak tags accept three or four numeric components,
+including `2.17.15.1` and `v2.17.15.1`. Missing fourth components compare as zero.
+A fourth component sorts before the existing `-N` bundle packaging suffix:
+`v2.17.15-99 < v2.17.15.1 < v2.17.15.1-1 < v2.17.15.2`.
+The existing `-dev.N` convention remains available for development builds.
+
+Automatic releases preserve the latest bundle stream’s number of components.
+A four-part GUI release therefore stays in a three-part bundle stream until a
+four-part bundle tag is deliberately introduced. For example, GUI `2.17.15.1`
+uses bundle `v2.17.15` after `v2.17.10`, or `v2.17.16` after `v2.17.15`.
+If the candidate bundle identity does not advance the stream, increment its last
+numeric component instead of reusing a tag. The full GUI version remains pinned
+independently in the lock.
+
+Older installed update checkers and host launchers reject four-part bundle tags.
+Ship a three-part bridge bundle containing the updated PyTrain checker and host
+launcher before switching an existing installation to four-part bundle tags, or
+update its installer/host launcher manually. Changing repository scripts alone
+does not update already installed launchers.
+
 ## First cutover
 
 1. Merge the automatic-release gate before the first stable GUI publication.

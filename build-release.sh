@@ -40,8 +40,8 @@ if [[ -z "$RELEASE_TAG" ]]; then
   # Keep the existing local build workflow working without extra arguments.
   RELEASE_TAG="$(python3 -c 'import json; print(json.load(open("release-inputs.json"))["flatpak_tag"])')"
 fi
-if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[1-9][0-9]*)?(-dev\.[1-9][0-9]*)?$ ]]; then
-  echo "ERROR: Set PYCAB_RELEASE_TAG=vX.Y.Z[-N] for local builds." >&2
+if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?(-[1-9][0-9]*)?(-dev\.[1-9][0-9]*)?$ ]]; then
+  echo "ERROR: Set PYCAB_RELEASE_TAG=vX.Y.Z[.R][-N][-dev.M] for local builds." >&2
   exit 2
 fi
 printf '%s\n' "$RELEASE_TAG" > release-tag

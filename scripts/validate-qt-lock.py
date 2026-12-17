@@ -33,8 +33,15 @@ def validate(root=Path(".")):
     ):
         raise ValueError("Release metadata and lock disagree")
     tag = inputs["flatpak_tag"]
-    match = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)(?:-[1-9]\d*)?(?:-dev\.[1-9]\d*)?", tag)
-    if match is None or tuple(map(int, match.groups())) <= (2, 16, 7):
+    match = re.fullmatch(
+        r"v(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?(?:-[1-9]\d*)?(?:-dev\.[1-9]\d*)?", tag
+    )
+    if match is None or tuple(int(value or 0) for value in match.groups()) <= (
+        2,
+        16,
+        7,
+        0,
+    ):
         raise ValueError("The new Flatpak bundle must be newer than v2.16.7")
     return inputs
 

@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 def requested_requirements(gui_version, flatpak_tag, wheels=None):
     """Keep published releases stable and bind development to both source wheels."""
     if wheels is None:
-        if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", gui_version):
+        if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?", gui_version):
             raise ValueError("Use a stable numeric GUI version for published packages")
         if "-dev." in flatpak_tag:
             raise ValueError("Development bundles require both source wheels")
@@ -25,7 +25,9 @@ def requested_requirements(gui_version, flatpak_tag, wheels=None):
     from packaging.utils import parse_wheel_filename
     from packaging.version import Version
 
-    if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+-dev\.[1-9][0-9]*", flatpak_tag):
+    if not re.fullmatch(
+        r"v[0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?-dev\.[1-9][0-9]*", flatpak_tag
+    ):
         raise ValueError("Source wheels require a distinct development bundle tag")
     requested = Version(gui_version)
     paths = sorted(wheels.glob("*.whl"))
@@ -49,7 +51,7 @@ def requested_requirements(gui_version, flatpak_tag, wheels=None):
 
 def published_gui_requirement(gui_version):
     """Use the released wheel without waiting for a cached pip index to refresh."""
-    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", gui_version):
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?", gui_version):
         raise ValueError("Use a stable numeric GUI version")
     with urllib.request.urlopen(
         f"https://pypi.org/pypi/pycab-qt-nogpio/{gui_version}/json", timeout=30

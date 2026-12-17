@@ -36,14 +36,14 @@ from pathlib import Path
 
 release = json.loads(Path(sys.argv[1]).read_text())
 tag = release["tag_name"]
-if release.get("draft") or release.get("prerelease") or not re.fullmatch(r"v?\d+\.\d+\.\d+(?:-\d+)?", tag):
+if release.get("draft") or release.get("prerelease") or not re.fullmatch(r"v?\d+\.\d+\.\d+(?:\.\d+)?(?:-\d+)?", tag):
     sys.exit("ERROR: No valid stable PyCab release")
 def version_key(value):
-    match = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)(?:-(\d+))?(?:-dev\.(\d+))?", value)
+    match = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?(?:-(\d+))?(?:-dev\.(\d+))?", value)
     if match is None:
         sys.exit(f"ERROR: Invalid installed or available PyCab tag: {value}")
-    major, minor, patch, revision, development = match.groups()
-    return (int(major), int(minor), int(patch), int(revision or 0), int(development or 0))
+    major, minor, patch, maintenance, revision, development = match.groups()
+    return (int(major), int(minor), int(patch), int(maintenance or 0), int(revision or 0), int(development or 0))
 
 installed_tag = sys.argv[3].strip()
 if version_key(tag) <= version_key(installed_tag):

@@ -8,6 +8,12 @@ import urllib.request
 from pathlib import Path
 
 
+def release_key(version):
+    """Normalize the optional maintenance component for ordering and equality."""
+    parts = tuple(map(int, version.split(".")))
+    return parts + (0,) * (4 - len(parts))
+
+
 def main():
     version = sys.argv[1] if len(sys.argv) > 1 else ""
     if not version:
@@ -18,13 +24,13 @@ def main():
         stable = [
             value
             for value, artifacts in releases.items()
-            if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", value)
+            if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?", value)
             and any(not artifact.get("yanked") for artifact in artifacts)
         ]
         if not stable:
             raise SystemExit("No stable PyCab-Qt publication")
-        version = max(stable, key=lambda value: tuple(map(int, value.split("."))))
-    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+        version = max(stable, key=release_key)
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?", version):
         raise SystemExit("Use a stable numeric PyCab-Qt version")
     current = json.loads(Path("release-inputs.json").read_text())
     # Both independently published variants must exist before creating a bundle.
@@ -35,26 +41,34 @@ def main():
             data = json.load(response)
         if not any(not artifact.get("yanked") for artifact in data["urls"]):
             raise SystemExit(f"No usable {package}=={version} artifacts")
-    if current.get("gui_version") == version:
+    if current.get("gui_version") and release_key(
+        current["gui_version"]
+    ) == release_key(version):
         print("already-built")
         return
     previous = current.get("gui_version")
-    if previous and tuple(map(int, version.split("."))) < tuple(
-        map(int, previous.split("."))
-    ):
+    if previous and release_key(version) < release_key(previous):
         raise SystemExit("Refusing an out-of-order GUI downgrade")
     tags = subprocess.check_output(
         ["git", "tag", "--list", "v*"], text=True
     ).splitlines()
     numbers = [(2, 16, 7)]
     for tag in tags:
-        match = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)(?:-[1-9]\d*)?", tag)
+        match = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?(?:-[1-9]\d*)?", tag)
         if match:
-            numbers.append(tuple(map(int, match.groups())))
-    major, minor, patch = max(numbers)
-    # Match the GUI version when that advances the existing Flatpak stream.
-    # Packaging-only rebuilds still advance independently.
-    bundle = max(tuple(map(int, version.split("."))), (major, minor, patch + 1))
+            numbers.append(
+                tuple(int(value) for value in match.groups() if value is not None)
+            )
+    latest = max(
+        numbers, key=lambda parts: (parts + (0,) * (4 - len(parts)), len(parts))
+    )
+    # Preserve the bundle stream width so older installed updaters can receive
+    # four-part GUI packages inside a compatible three-part bridge bundle.
+    candidate = release_key(version)[: len(latest)]
+    if candidate > latest:
+        bundle = candidate
+    else:
+        bundle = (*latest[:-1], latest[-1] + 1)
     print(version, "v" + ".".join(map(str, bundle)))
 
 

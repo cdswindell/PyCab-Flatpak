@@ -8,8 +8,8 @@ for tool in curl python3 flatpak sha256sum; do
 done
 VERSION=""
 if (( $# )); then
-  if (( $# != 2 )) || [[ "$1" != "--version" || ! "$2" =~ ^v[0-9]+[.][0-9]+[.][0-9]+(-[1-9][0-9]*)?$ ]]; then
-    echo "Usage: $0 [--version vX.Y.Z[-N]]" >&2
+  if (( $# != 2 )) || [[ "$1" != "--version" || ! "$2" =~ ^v[0-9]+[.][0-9]+[.][0-9]+([.][0-9]+)?(-[1-9][0-9]*)?$ ]]; then
+    echo "Usage: $0 [--version vX.Y.Z[.R][-N]]" >&2
     exit 2
   fi
   VERSION="$2"
@@ -37,7 +37,7 @@ from pathlib import Path
 release = json.loads(Path(sys.argv[1]).read_text())
 import re
 tag = release.get("tag_name", "")
-if not re.fullmatch(r"v[0-9]+[.][0-9]+[.][0-9]+(?:-[1-9][0-9]*)?", tag) or release.get("draft") or release.get("prerelease"):
+if not re.fullmatch(r"v[0-9]+[.][0-9]+[.][0-9]+(?:[.][0-9]+)?(?:-[1-9][0-9]*)?", tag) or release.get("draft") or release.get("prerelease"):
     sys.exit("ERROR: Release is not a published stable PyCab release")
 assets = {asset["name"]: asset["browser_download_url"] for asset in release.get("assets", [])}
 if not all(url.startswith(f"https://github.com/cdswindell/PyCab-Flatpak/releases/download/{tag}/") for url in assets.values()):

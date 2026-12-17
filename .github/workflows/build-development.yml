@@ -104,11 +104,13 @@ jobs:
                   return json.load(response)
 
           release = api(f"repos/{os.environ['GH_REPOSITORY']}/releases/latest")
-          match = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)(?:-[1-9]\d*)?", release["tag_name"])
+          match = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?(?:-[1-9]\d*)?", release["tag_name"])
           if not match:
               raise SystemExit("Unexpected production Flatpak release tag")
-          major, minor, patch = max(tuple(map(int, match.groups())), (2, 16, 7))
-          base = f"v{major}.{minor}.{patch + 1}"
+          parts = tuple(int(value) for value in match.groups() if value is not None)
+          if parts + (0,) * (4 - len(parts)) < (2, 16, 7, 0):
+              parts = (2, 16, 7)
+          base = "v" + ".".join(map(str, (*parts[:-1], parts[-1] + 1)))
           # Only completed, version-tagged development artifacts count.
           # Earlier unnumbered development runs do not consume dev revisions.
           highest = 0
