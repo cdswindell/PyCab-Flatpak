@@ -19,4 +19,18 @@ cd "$RUNTIME_DIR" || exit 1
 
 # Preserve every user argument. The standalone Qt launcher handles -base, -server,
 # and -client in any position; absent an explicit mode it discovers a PyTrain server.
+# Explicit configuration and informational requests must never provision a model.
+PREPARE_VOICE=1
+for argument in "$@"; do
+  case "$argument" in
+    -voice-config|--voice-config|-voice-config=*|--voice-config=*|-h|-help|--help|-v|-version|--version)
+      PREPARE_VOICE=0 ;;
+  esac
+done
+if test "$PREPARE_VOICE" = 1; then
+  VOICE_CONFIG=$(/app/bin/python3 /app/bin/prepare-deck-voice)
+  if test -n "$VOICE_CONFIG"; then
+    set -- "$@" -voice-config "$VOICE_CONFIG"
+  fi
+fi
 exec /app/bin/pycab-qt -deck "$@"

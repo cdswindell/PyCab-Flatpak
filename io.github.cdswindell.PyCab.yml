@@ -8,6 +8,7 @@ finish-args:
   - --share=network
   - --share=ipc
   - --socket=x11
+  - --socket=pulseaudio
   - --device=all
 
 build-options:
@@ -46,6 +47,23 @@ modules:
         url: https://kerberos.org/dist/krb5/1.22/krb5-1.22.3.tar.gz
         sha256: fe90af8441ad9fa9b064b8e53077cefb782a96f8a68276b031dc54af1789ff0b
 
+  - name: whisper-vulkan
+    buildsystem: simple
+    build-commands:
+      - python3 scripts/seal-vulkan-build.py --patch src/whisper.cpp
+      - cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_VULKAN=ON -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_SERVER=ON -DWHISPER_BUILD_EXAMPLES=ON
+      - cmake --build build --target whisper-server --parallel 4
+      - install -Dm755 build/bin/whisper-server /app/lib/pycab-voice/bin/whisper-server
+      - install -Dm644 LICENSE /app/lib/pycab-voice/WHISPER-LICENSE
+      - python3 scripts/seal-vulkan-build.py /app/lib/pycab-voice
+    sources:
+      - type: git
+        url: https://github.com/ggml-org/whisper.cpp.git
+        commit: 96ec4d9823e9d0211944172da35f9f29134af990
+      - type: file
+        path: scripts/seal-vulkan-build.py
+        dest: scripts
+
   - name: pycab
     buildsystem: simple
     build-options:
@@ -61,6 +79,8 @@ modules:
           /app/bin/python3 -m pip install --prefix=/app --no-cache-dir --no-deps -r requirements-lock.txt
         fi
       - /app/bin/python3 -m pip check
+      - >-
+        /app/bin/python3 -c "import runpy, importlib.metadata as m; runpy.run_path('scripts/resolve-qt-lock.py')['validate_gui_voice'](m.distribution('pycab-qt-nogpio'))"
       - /app/bin/python3 -c "import pytrain_ui.qt.pycab, sys; assert not any(m.startswith(('tkinter', 'guizero', 'gpiozero')) for m in sys.modules)"
       - >-
         QT_QPA_PLATFORM=offscreen /app/bin/python3 -c "from pytrain_ui.qt.qml_runtime import configure_qml_memory; configure_qml_memory(); from PySide6.QtGui import QGuiApplication; from PySide6.QtQml import QQmlApplicationEngine; app=QGuiApplication([]); engine=QQmlApplicationEngine(); engine.loadData(b'import QtQuick; import QtQuick.Controls.Basic; ApplicationWindow { visible: false }'); assert engine.rootObjects()"
@@ -129,6 +149,8 @@ modules:
         PY
       - install -Dm644 release-tag /app/share/pycab/release-tag
       - install -Dm755 pycab-flatpak /app/bin/pycab-flatpak
+      - install -Dm755 scripts/prepare-deck-voice.py /app/bin/prepare-deck-voice
+      - /app/bin/python3 -c "import pytrain_mcp; from importlib.metadata import version; assert version('pytrain-mcp') == '0.9.4'"
       - install -Dm755 pycab-steam /app/share/pycab/pycab-steam
       - install -Dm644 build-info /app/share/pycab/build-info
       - install -Dm644 release-inputs.json /app/share/pycab/release-inputs.json

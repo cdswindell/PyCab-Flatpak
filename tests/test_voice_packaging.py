@@ -1,0 +1,162 @@
+"""Voice packaging keeps no-key launches free of model or provider initialization."""
+
+import importlib.util
+import json
+import shlex
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location(
+    "deck_voice", ROOT / "scripts/prepare-deck-voice.py"
+)
+VOICE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(VOICE)
+
+
+class VoicePackagingTests(unittest.TestCase):
+    def test_no_env_does_not_import_mcp_or_create_config(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with patch.dict(sys.modules, {"pytrain_mcp.feature_config": None}):
+                self.assertIsNone(VOICE.prepare(root, root / "config", root / "cache"))
+            self.assertFalse((root / "config").exists())
+            self.assertFalse((root / "cache").exists())
+
+    def test_keyless_file_never_loads_recognizer_or_downloads_model(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / ".env").write_text("LAYOUT_NAME=test\n")
+            feature = SimpleNamespace(
+                read_voice_feature_config=lambda _: SimpleNamespace(configured=False)
+            )
+            with patch.dict(
+                sys.modules,
+                {
+                    "pytrain_mcp.feature_config": feature,
+                    "pytrain_mcp.speech_models": None,
+                },
+            ):
+                self.assertIsNone(VOICE.prepare(root, root / "config", root / "cache"))
+            self.assertFalse((root / "config").exists())
+
+    def test_explicit_opt_in_uses_persistent_cache_and_references_credentials(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / ".env").write_text("OPENAI_API_KEY=test-placeholder\n")
+            ensure = Mock()
+            feature = SimpleNamespace(
+                read_voice_feature_config=lambda _: SimpleNamespace(configured=True)
+            )
+            with patch.dict(
+                sys.modules,
+                {
+                    "pytrain_mcp.feature_config": feature,
+                    "pytrain_mcp.speech_models": SimpleNamespace(
+                        GGML_SMALL_EN="pinned", ensure_model=ensure
+                    ),
+                    "pytrain_mcp.whisper_local": SimpleNamespace(check_binary=Mock()),
+                },
+            ):
+                config = VOICE.prepare(root, root / "config", root / "persistent-cache")
+            ensure.assert_called_once_with(
+                "pinned", root / "persistent-cache/ggml-small.en"
+            )
+            values = json.loads(config.read_text())
+            self.assertEqual(values["cloud_env_file"], str((root / ".env").resolve()))
+            self.assertNotIn("test-placeholder", config.read_text())
+            self.assertEqual(values["backend"], "vulkan")
+
+    def test_launcher_information_and_explicit_configs_skip_preparation(self):
+        for arguments, expected in [
+            (["-h"], False),
+            (["--help"], False),
+            (["-help"], False),
+            (["-v"], False),
+            (["-version"], False),
+            (["--version"], False),
+            (["-voice-config=/custom.json"], False),
+            (["--voice-config=/custom.json"], False),
+            (["-voice-config", "/custom path.json"], False),
+            (["-client"], True),
+        ]:
+            with (
+                self.subTest(arguments=arguments),
+                tempfile.TemporaryDirectory() as temporary,
+            ):
+                root = Path(temporary)
+                marker = root / "prepared"
+                helper = root / "helper.py"
+                helper.write_text(
+                    f"from pathlib import Path; Path({str(marker)!r}).touch(); print('/voice.json')"
+                )
+                executable = root / "cab"
+                executable.write_text('#!/bin/sh\nprintf "%s\n" "$@"\n')
+                executable.chmod(0o700)
+                launcher = root / "launcher"
+                source = (ROOT / "pycab-flatpak").read_text()
+                source = source.replace("/app/bin/python3", shlex.quote(sys.executable))
+                source = source.replace("/app/bin/prepare-deck-voice", str(helper))
+                source = source.replace("/app/bin/pycab-qt", str(executable))
+                launcher.write_text(source)
+                result = subprocess.run(
+                    ["sh", str(launcher), *arguments],
+                    env={
+                        "PATH": "/usr/bin:/bin",
+                        "HOME": str(root),
+                        "XDG_DATA_HOME": str(root),
+                    },
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                self.assertEqual(marker.exists(), expected)
+                self.assertEqual(
+                    result.stdout.splitlines()[: 1 + len(arguments)],
+                    ["-deck", *arguments],
+                )
+
+    def test_release_gate_rejects_old_gui_and_accepts_voice_capable_wheel(self):
+        spec = importlib.util.spec_from_file_location(
+            "voice_resolver", ROOT / "scripts/resolve-qt-lock.py"
+        )
+        resolver = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(resolver)
+        with tempfile.TemporaryDirectory() as temporary:
+            entry = Path(temporary) / "pycab.py"
+            entry.write_text('parser.add_argument("-voice-config")')
+            distribution = SimpleNamespace(
+                metadata=SimpleNamespace(get_all=lambda _: ["voice"]),
+                requires=['pytrain-mcp==0.9.4; extra == "voice"'],
+                files=["pytrain_ui/qt/pycab.py", "pytrain_ui/qt/local_voice.py"],
+                locate_file=lambda _: entry,
+            )
+            resolver.validate_gui_voice(distribution)
+            distribution.requires = ['pytrain-mcp==0.9.3; extra == "voice"']
+            with self.assertRaisesRegex(ValueError, "0.9.4"):
+                resolver.validate_gui_voice(distribution)
+            distribution.metadata = SimpleNamespace(get_all=lambda _: [])
+            with self.assertRaisesRegex(ValueError, "voice extra"):
+                resolver.validate_gui_voice(distribution)
+
+    def test_manifest_builds_pinned_runtime_not_model(self):
+        text = (ROOT / "io.github.cdswindell.PyCab.yml").read_text()
+        self.assertIn("--socket=pulseaudio", text)
+        self.assertIn("96ec4d9823e9d0211944172da35f9f29134af990", text)
+        self.assertIn("-DGGML_VULKAN=ON", text)
+        self.assertNotIn("ggml-small.en.bin", text)
+
+    def test_normal_release_resolves_voice_in_target_lock(self):
+        source = (ROOT / "scripts/resolve-qt-lock.py").read_text()
+        self.assertIn(
+            'requirements.append("pytrain-mcp[openai,local-voice]==0.9.4")', source
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

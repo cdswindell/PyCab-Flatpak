@@ -49,6 +49,32 @@ def requested_requirements(gui_version, flatpak_tag, wheels=None):
     return [str(path.resolve()) for path in paths], versions
 
 
+def validate_gui_voice(distribution):
+    """Reject an old host before a release lock or tag can be written."""
+    from packaging.requirements import Requirement
+
+    if "voice" not in (distribution.metadata.get_all("Provides-Extra") or []):
+        raise ValueError("The selected GUI does not provide the voice extra")
+    candidates = [Requirement(value) for value in distribution.requires or []]
+    accepted = any(
+        requirement.name.lower().replace("_", "-") == "pytrain-mcp"
+        and requirement.marker is not None
+        and requirement.marker.evaluate({"extra": "voice"})
+        and not requirement.marker.evaluate({"extra": ""})
+        and "0.9.4" in requirement.specifier
+        for requirement in candidates
+    )
+    if not accepted:
+        raise ValueError("GUI voice support must accept pytrain-mcp 0.9.4")
+    paths = {str(path) for path in distribution.files or []}
+    required = {"pytrain_ui/qt/local_voice.py", "pytrain_ui/qt/pycab.py"}
+    if not required <= paths:
+        raise ValueError("The selected GUI is missing its shared voice controller")
+    entry = distribution.locate_file("pytrain_ui/qt/pycab.py").read_text()
+    if '"-voice-config"' not in entry:
+        raise ValueError("The selected GUI cannot accept a Deck voice configuration")
+
+
 def published_gui_requirement(gui_version):
     """Use the released wheel without waiting for a cached pip index to refresh."""
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?", gui_version):
@@ -116,6 +142,8 @@ def main():
         parser.error("Resolve this lock on Linux x86_64 using Python 3.14")
     if args.wheels is None:
         requirements = [published_gui_requirement(args.gui_version)]
+    # Resolve voice alongside the GUI on the actual Linux/Python target.
+    requirements.append("pytrain-mcp[openai,local-voice]==0.9.4")
     with tempfile.TemporaryDirectory(prefix="pycab-lock-") as temporary:
         env = Path(temporary)
         subprocess.run([sys.executable, "-m", "venv", str(env)], check=True)
@@ -126,9 +154,25 @@ def main():
             check=True,
         )
         subprocess.run([python, "-m", "pip", "check"], check=True)
+        subprocess.run(
+            [
+                python,
+                "-c",
+                (
+                    "import importlib.util, importlib.metadata as m, sys; "
+                    "s=importlib.util.spec_from_file_location('resolver',sys.argv[1]); "
+                    "module=importlib.util.module_from_spec(s); s.loader.exec_module(module); "
+                    "module.validate_gui_voice(m.distribution('pycab-qt-nogpio'))"
+                ),
+                str(Path(__file__).resolve()),
+            ],
+            check=True,
+        )
         code = "import importlib.metadata as m, json; print(json.dumps({d.metadata['Name'].lower().replace('_','-'): d.version for d in m.distributions() if d.metadata['Name'].lower() != 'pip'}))"
         pins = json.loads(subprocess.check_output([python, "-c", code], text=True))
         validate_resolved_versions(pins, args.gui_version, source_versions)
+        if pins.get("pytrain-mcp") != "0.9.4":
+            raise ValueError("The Deck voice payload requires MCP 0.9.4")
         if any(
             name in pins
             for name in (

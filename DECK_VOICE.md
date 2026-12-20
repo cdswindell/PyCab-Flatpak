@@ -1,0 +1,66 @@
+# Optional voice in normal Deck updates
+
+Normal release lock resolution includes `pytrain-mcp[openai,local-voice]==0.9.4`.
+The Flatpak builds pinned whisper.cpp inside its own SDK with Vulkan, rather than
+copying the benchmark's host-linked executable. A PulseAudio socket exposes input
+through the session's PipeWire/PulseAudio service. These resources add disk usage
+to the Deck package, but do not load a recognizer or open a microphone by default.
+
+The normal launcher checks the persistent runtime `.env`. Only a key explicitly
+in that file enables voice preparation; inherited `OPENAI_API_KEY` alone does not.
+Voice setup failure starts the manual cab. No credentials are printed or copied.
+If PyTrain first synchronizes the file from the server, restart the app to enable
+voice. An explicit `-voice-config` remains authoritative.
+
+On first enabled launch the verified small.en model is downloaded before Qt starts.
+It stays under Flatpak's persistent XDG cache across updates; weights are not in
+MCP or in the Flatpak. Allow the initial download to finish in Desktop Mode.
+Subsequent starts reuse valid weights. The worker uses Vulkan, beam5 and railway
+vocabulary with unique roster words. L4/R4 use the existing push-to-talk mapping;
+L5/R5 remain chatter. Text interpretation uses the configured key; audio stays local.
+
+## Validation and release requirement
+
+The committed lock currently represents an older GUI release. **Regenerate the
+Linux x86_64/Python3.14 lock through the existing release workflow before building
+this change.** Do not manually add guessed transitive versions. The new GUI must
+contain the shared voice controller and accept `-voice-config`.
+
+Mac cannot run the Linux Flatpak SDK. CI must verify Vulkan headers and `glslc`
+availability, build/link the native server, resolve the voice lock and run pip
+check. Actual Deck testing must verify GPU selection, microphone permission/device,
+L4/R4 capture, first-download/cache reuse, target selection and stop behavior.
+This change has not been hardware-validated or published. No new release tag is
+created by the source changes. Normal PyCab tag dispatch remains the release path.
+
+## Release automation and nonpublishing validation
+
+A normal branch push does not publish a Flatpak. `auto-release.yml` runs weekly,
+on manual dispatch, or on the `pycab-qt-release` repository dispatch sent by the
+PyCab release workflow. It resolves and validates a fresh target lock **before**
+committing release inputs or creating a Flatpak tag. Capability validation rejects
+GUI wheels without the voice extra, a voice MCP requirement accepting 0.9.4, the
+shared controller, and the `-voice-config` entry path. Direct bundle builds apply
+the same capability check after installation. Both published and development
+wheel resolution use this gate.
+
+After publishing a compatible GUI, the existing automatic repository dispatch is
+sufficient. A manual lock-only check is:
+
+```bash
+gh workflow run update-lock.yml --repo cdswindell/PyCab-Flatpak \
+  -f gui_version=YOUR_PUBLISHED_GUI_VERSION -f flatpak_tag=YOUR_NEXT_FLATPAK_TAG
+```
+
+Before publishing the GUI, validate the SDK and native Vulkan module using the
+existing **nonpublishing** development workflow, pinned to reviewed commits:
+
+```bash
+gh workflow run build-development.yml --repo cdswindell/PyCab-Flatpak \
+  -f pycab_ref=FLATPAK_COMMIT -f gui_ref=PYCAB_COMMIT -f pylegacy_ref=CORE_COMMIT
+```
+
+This workflow resolves source wheels on Linux/Python3.14, builds the bundle, and
+uploads a development artifact without creating a production release tag.
+Help/version requests and both separated and `=PATH` explicit voice-config flags
+skip voice provisioning entirely.
