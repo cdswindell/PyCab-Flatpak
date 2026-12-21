@@ -1,20 +1,215 @@
 {
-  "gui_version": "2.20.0",
-  "core_version": "2.20.0",
-  "flatpak_tag": "v2.20.0",
+  "gui_version": "2.20.1",
+  "core_version": "2.20.1",
+  "flatpak_tag": "v2.20.1",
   "python": "3.14.8",
   "architecture": "x86_64",
   "artifacts": [
     {
       "name": "pycab-qt-nogpio",
-      "version": "2.20.0",
+      "version": "2.20.1",
       "artifact": {
-        "url": "https://files.pythonhosted.org/packages/74/09/434fccf25de572302be2327bf045bc17af934eab9334839e16fd5ce1dcbb/pycab_qt_nogpio-2.20.0-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/c2/82/e57e26e313f35a9500aaea45a99ad129536fc932628de1ee454f671236f7/pycab_qt_nogpio-2.20.1-py3-none-any.whl",
         "archive_info": {
           "hashes": {
-            "sha256": "d811c28ab39f8d5069849d3ba62525a214b0cc9dfba0a34c0ede8a3d848d3373"
+            "sha256": "f341ab98d6338c28bee515d1040ff9616f624845483bf1f29a12a7edc427478e"
           },
-          "hash": "sha256=d811c28ab39f8d5069849d3ba62525a214b0cc9dfba0a34c0ede8a3d848d3373"
+          "hash": "sha256=f341ab98d6338c28bee515d1040ff9616f624845483bf1f29a12a7edc427478e"
+        }
+      }
+    },
+    {
+      "name": "pytrain-mcp",
+      "version": "0.9.5",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/82/55/2ca409d9b406158f689ec705a19cfbd8d2ce6ee0ed20decf3b704a6c46df/pytrain_mcp-0.9.5-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "fd396136aee76fb5d5543f5cf24d1d6766795f6de35641d9288485afc0f43c8b"
+          },
+          "hash": "sha256=fd396136aee76fb5d5543f5cf24d1d6766795f6de35641d9288485afc0f43c8b"
+        }
+      }
+    },
+    {
+      "name": "anyio",
+      "version": "4.16.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/a9/16/7757fb84c819accc7d7e9af5291b261e4abb8627ee040f99e7d35ef2457a/anyio-4.16.0-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026"
+          },
+          "hash": "sha256=c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026"
+        }
+      }
+    },
+    {
+      "name": "huggingface_hub",
+      "version": "1.33.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/fc/16/963096d224b80909432dc16561a615fd33d2d13beef3ce4c63fa25e40867/huggingface_hub-1.33.0-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "04e434b06e100eddbce9a6e817d72693a7884b10a79bd67ab48080d5c07eb899"
+          },
+          "hash": "sha256=04e434b06e100eddbce9a6e817d72693a7884b10a79bd67ab48080d5c07eb899"
+        }
+      }
+    },
+    {
+      "name": "click",
+      "version": "8.5.1",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/31/7d/164b7ffc8624fe9efb4221bf9af485d5c1e41b9ae118045d2b6dc5457d8b/click-8.5.1-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37"
+          },
+          "hash": "sha256=8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37"
+        }
+      }
+    },
+    {
+      "name": "hf-xet",
+      "version": "1.8.2",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/5c/10/512cf2d89ed1c9bd559ad6d7c44ef79f956d0ef44cb3817977244c201332/hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "37ca99065226ae1795d51108603d3b7822e2f95b6e643aa10a10ab59d0704802"
+          },
+          "hash": "sha256=37ca99065226ae1795d51108603d3b7822e2f95b6e643aa10a10ab59d0704802"
+        }
+      }
+    },
+    {
+      "name": "httpx",
+      "version": "0.29.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/82/c6/dddba524648da23345e446e6413530474e19e44122dba752d34ae7c4ae57/httpx-0.29.0-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "6734dcf742ced6e8018e45d3f9f7728975b6b3e1085a24f3e2c056069d858bd1"
+          },
+          "hash": "sha256=6734dcf742ced6e8018e45d3f9f7728975b6b3e1085a24f3e2c056069d858bd1"
+        }
+      }
+    },
+    {
+      "name": "httpcore",
+      "version": "1.0.9",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/7e/f5/f66802a942d491edb555dd61e3a9961140fd64c90bce1eafd741609d334d/httpcore-1.0.9-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55"
+          },
+          "hash": "sha256=2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55"
+        }
+      }
+    },
+    {
+      "name": "jsonschema",
+      "version": "4.26.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/69/90/f63fb5873511e014207a475e2bb4e8b2e570d655b00ac19a9a0ca0a385ee/jsonschema-4.26.0-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce"
+          },
+          "hash": "sha256=d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce"
+        }
+      }
+    },
+    {
+      "name": "mcp",
+      "version": "2.4.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/46/42/90d1c636f34f05596c35acbc32065f0858de7d4aa266a73c4048e15fbff3/mcp-2.4.0-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "17eaeb940d1f8e379b9fd18af621f33cfcafc6928a17b28bfe51285c58565875"
+          },
+          "hash": "sha256=17eaeb940d1f8e379b9fd18af621f33cfcafc6928a17b28bfe51285c58565875"
+        }
+      }
+    },
+    {
+      "name": "mcp-types",
+      "version": "2.4.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/b5/05/be50b2e8ee105ed4b414db224b3c27dff371275c4f8c403def8ddefb7b40/mcp_types-2.4.0-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "d1506a9032d6f94fb3b7adaf00cd63315e7c73e7c19a43bbb1f22634daf48c7d"
+          },
+          "hash": "sha256=d1506a9032d6f94fb3b7adaf00cd63315e7c73e7c19a43bbb1f22634daf48c7d"
+        }
+      }
+    },
+    {
+      "name": "openai",
+      "version": "2.54.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/64/a8/bb76c7356de8ad57f59d5ff993d434df0607f07f08bcc9c9a5c275e399c0/openai-2.54.0-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "89089789197ccdb87f173a03145ed1598d00795220c93e96cf712b1cbf5e5f2b"
+          },
+          "hash": "sha256=89089789197ccdb87f173a03145ed1598d00795220c93e96cf712b1cbf5e5f2b"
+        }
+      }
+    },
+    {
+      "name": "distro",
+      "version": "1.9.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/12/b3/231ffd4ab1fc9d679809f356cebee130ac7daa00d6d6f3206dd4fd137e9e/distro-1.9.0-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "7bffd925d65168f85027d8da9af6bddab658135b840670a223589bc0c8ef02b2"
+          },
+          "hash": "sha256=7bffd925d65168f85027d8da9af6bddab658135b840670a223589bc0c8ef02b2"
+        }
+      }
+    },
+    {
+      "name": "jiter",
+      "version": "0.21.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/63/b2/00375e68615cbef1879f754fd659aa933e12c433e31718287017bea78692/jiter-0.21.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "60c07388a4a4222a42d8b3dc9f003ef051436f546a7674ab85163c9e771cea9e"
+          },
+          "hash": "sha256=60c07388a4a4222a42d8b3dc9f003ef051436f546a7674ab85163c9e771cea9e"
+        }
+      }
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.4",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/8a/8c/824a686c4ba815ddb0722f9e66272088bccd4e1ae1d2f7015375e4a4fc7f/pydantic-2.14.4-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc"
+          },
+          "hash": "sha256=653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc"
+        }
+      }
+    },
+    {
+      "name": "pydantic_core",
+      "version": "2.50.5",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/79/e3/df03dc4e10c460d37dad8921ec9c6f177bc33d4f2da808d5ae4d8f11acfe/pydantic_core-2.50.5-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "88b543705849d0c59343f97c38296dbf59eb7b3c9565bd4fe1ed638ba38da5ed"
+          },
+          "hash": "sha256=88b543705849d0c59343f97c38296dbf59eb7b3c9565bd4fe1ed638ba38da5ed"
         }
       }
     },
@@ -97,15 +292,184 @@
       }
     },
     {
-      "name": "pytrain-ogr-nogpio",
-      "version": "2.20.0",
+      "name": "python-dotenv",
+      "version": "1.2.4",
       "artifact": {
-        "url": "https://files.pythonhosted.org/packages/6d/30/d5c0620ed0c79cb5ac08ebe725006dd639aac1259501922c1b636d4044c9/pytrain_ogr_nogpio-2.20.0-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/60/d1/38f3a3405989a89ac18390803e70c6ad7c7760da4f9b83cbeca0c44a0c72/python_dotenv-1.2.4-py3-none-any.whl",
         "archive_info": {
           "hashes": {
-            "sha256": "866e2e974cc283e86381f8b06d59aafa9772d3419f03b5f5060d2eabdba091a4"
+            "sha256": "42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc"
           },
-          "hash": "sha256=866e2e974cc283e86381f8b06d59aafa9772d3419f03b5f5060d2eabdba091a4"
+          "hash": "sha256=42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc"
+        }
+      }
+    },
+    {
+      "name": "pytrain-ogr-nogpio",
+      "version": "2.20.1",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/ed/fb/583f5f3fbf292bc4e64e41366290c5b098e6892fc51137862e4eccb32fc6/pytrain_ogr_nogpio-2.20.1-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "4a6c3c2802bb877968e739b30d5df4a0dd211b11b42bf80b092e0e56f6822af2"
+          },
+          "hash": "sha256=4a6c3c2802bb877968e739b30d5df4a0dd211b11b42bf80b092e0e56f6822af2"
+        }
+      }
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+          },
+          "hash": "sha256=481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+        }
+      }
+    },
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/99/91/8acff4f5e50511b911bbccb72b8628a49c68ce14148cd9f6431094859a90/annotated_types-0.8.0-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
+          },
+          "hash": "sha256=f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
+        }
+      }
+    },
+    {
+      "name": "attrs",
+      "version": "26.1.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309"
+          },
+          "hash": "sha256=c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309"
+        }
+      }
+    },
+    {
+      "name": "evdev-binary",
+      "version": "2.0.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/d0/0b/3d79b01fb41be9993adc991d35129ed78603f595054d0922fcff4ddd134c/evdev_binary-2.0.0-cp314-cp314-manylinux1_x86_64.manylinux_2_34_x86_64.manylinux_2_5_x86_64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "21a10b2d2f16f087693817f5d51c87b196ff2777d7d7ec9565b8763eeecaa3f8"
+          },
+          "hash": "sha256=21a10b2d2f16f087693817f5d51c87b196ff2777d7d7ec9565b8763eeecaa3f8"
+        }
+      }
+    },
+    {
+      "name": "filelock",
+      "version": "4.7.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/98/67/9a25620cfe8714d1cbc824dfa137726f51c3f96907d03481d59dc4b9a826/filelock-4.7.0-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "4683ff145006a0a568ae9ebcacedab5b7c36974ff1852beb8d24eb543b68769b"
+          },
+          "hash": "sha256=4683ff145006a0a568ae9ebcacedab5b7c36974ff1852beb8d24eb543b68769b"
+        }
+      }
+    },
+    {
+      "name": "fsspec",
+      "version": "2026.9.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/6c/c0/a98505f18594f1bce828bb159cec0fcf9860562f1a2c85913409fc8f3d9e/fsspec-2026.9.0-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f"
+          },
+          "hash": "sha256=8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f"
+        }
+      }
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/04/4b/29cac41a4d98d144bf5f6d33995617b185d14b22401f75ca86f384e87ff1/h11-0.16.0-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86"
+          },
+          "hash": "sha256=63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86"
+        }
+      }
+    },
+    {
+      "name": "httpx2",
+      "version": "2.18.1",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/ec/bc/be583006efe6a5bd50d64d3bbbea90d2bd42a5541868eda4d13359e17d18/httpx2-2.18.1-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "72412b3d2491b60287ed0d261b197e3b1b884212a2054925cc486a8f3d878372"
+          },
+          "hash": "sha256=72412b3d2491b60287ed0d261b197e3b1b884212a2054925cc486a8f3d878372"
+        }
+      }
+    },
+    {
+      "name": "httpcore2",
+      "version": "2.18.1",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/3a/99/f09b0debe5548a1c72bda118309d664b281d463670d7afc54094e21784ab/httpcore2-2.18.1-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "7efa2a2bb6ee1c499859276252e65083b7ac434f9781a96c9a6d7178b9eec252"
+          },
+          "hash": "sha256=7efa2a2bb6ee1c499859276252e65083b7ac434f9781a96c9a6d7178b9eec252"
+        }
+      }
+    },
+    {
+      "name": "idna",
+      "version": "3.22",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/30/a7/caf58945e4b58d65a2e1600a58874c054186ed409c4ea39de423a0862dcb/idna-3.22-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4"
+          },
+          "hash": "sha256=31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4"
+        }
+      }
+    },
+    {
+      "name": "jsonschema-specifications",
+      "version": "2025.9.1",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/41/45/1a4ed80516f02155c51f51e8cedb3c1902296743db0bbc66608a0db2814f/jsonschema_specifications-2025.9.1-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe"
+          },
+          "hash": "sha256=98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe"
+        }
+      }
+    },
+    {
+      "name": "opentelemetry-api",
+      "version": "1.46.2",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/df/7a/5fb1f2575720f2eede57a24fa0b30a44b12e38d3ca1ca1268a4df2b6475b/opentelemetry_api-1.46.2-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "fabde235081afc2c5a5203d5df75e15297720295c423a6258ac729b60d6ac15e"
+          },
+          "hash": "sha256=fabde235081afc2c5a5203d5df75e15297720295c423a6258ac729b60d6ac15e"
         }
       }
     },
@@ -162,6 +526,45 @@
       }
     },
     {
+      "name": "PyJWT",
+      "version": "2.15.1",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/50/ca/44de4e75f8aadc457f0634be3b542815078ded46dca30efb960edeecad6e/pyjwt-2.15.1-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193"
+          },
+          "hash": "sha256=42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193"
+        }
+      }
+    },
+    {
+      "name": "cryptography",
+      "version": "51.0.1",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/fa/c2/26ca25185c0c1c42b6fbb1ec514c6fdf139be1d791c9071fd36d88987503/cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "17805e0fa1d90997b0841d4091e7f96b333af9ad5807f6dfee3ea2e630f5ed54"
+          },
+          "hash": "sha256=17805e0fa1d90997b0841d4091e7f96b333af9ad5807f6dfee3ea2e630f5ed54"
+        }
+      }
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/e9/02/4e7d553a7ac4b4238b38b3c1b80d486e9d4436f8d2acbf87a0997fe3f402/cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96"
+          },
+          "hash": "sha256=b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96"
+        }
+      }
+    },
+    {
       "name": "pyserial",
       "version": "3.5",
       "artifact": {
@@ -175,15 +578,28 @@
       }
     },
     {
-      "name": "python-dotenv",
-      "version": "1.2.4",
+      "name": "python-multipart",
+      "version": "0.0.37",
       "artifact": {
-        "url": "https://files.pythonhosted.org/packages/60/d1/38f3a3405989a89ac18390803e70c6ad7c7760da4f9b83cbeca0c44a0c72/python_dotenv-1.2.4-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/ba/0c/7cac656d268ae5b1c7626759d5481e1235656c6dfd21db32d0c8cdd9f066/python_multipart-0.0.37-py3-none-any.whl",
         "archive_info": {
           "hashes": {
-            "sha256": "42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc"
+            "sha256": "d5b93904aa435d764f9fe8136daf870671aeaba51655be8c1112131bfe8369cd"
           },
-          "hash": "sha256=42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc"
+          "hash": "sha256=d5b93904aa435d764f9fe8136daf870671aeaba51655be8c1112131bfe8369cd"
+        }
+      }
+    },
+    {
+      "name": "PyYAML",
+      "version": "6.0.5",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/6c/03/9f47ac82e023f7ef6f9372acb80e7213f8b3493769530bd09ec0dba1b2ac/pyyaml-6.0.5-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "33a42822785818bfb7622680a044ac602ff6552c4fd42b126d6ffeee0829e041"
+          },
+          "hash": "sha256=33a42822785818bfb7622680a044ac602ff6552c4fd42b126d6ffeee0829e041"
         }
       }
     },
@@ -197,6 +613,19 @@
             "sha256": "daeedddebbc2372125ec064a7f4bbff3f4b4091603defe80a4deca0e3e9a3a6c"
           },
           "hash": "sha256=daeedddebbc2372125ec064a7f4bbff3f4b4091603defe80a4deca0e3e9a3a6c"
+        }
+      }
+    },
+    {
+      "name": "referencing",
+      "version": "0.37.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/2c/58/ca301544e1fa93ed4f80d724bf5b194f6e4b945841c5bfd555878eea9fcb/referencing-0.37.0-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231"
+          },
+          "hash": "sha256=381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231"
         }
       }
     },
@@ -227,19 +656,6 @@
       }
     },
     {
-      "name": "idna",
-      "version": "3.22",
-      "artifact": {
-        "url": "https://files.pythonhosted.org/packages/30/a7/caf58945e4b58d65a2e1600a58874c054186ed409c4ea39de423a0862dcb/idna-3.22-py3-none-any.whl",
-        "archive_info": {
-          "hashes": {
-            "sha256": "31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4"
-          },
-          "hash": "sha256=31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4"
-        }
-      }
-    },
-    {
       "name": "urllib3",
       "version": "2.8.1",
       "artifact": {
@@ -262,6 +678,19 @@
             "sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f"
           },
           "hash": "sha256=7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f"
+        }
+      }
+    },
+    {
+      "name": "rpds-py",
+      "version": "2026.9.1",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/22/9d/d08a1128ab199b2f0cf25bfeb0639bd05119fff4b7c47bec24ef9a8ec23f/rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "eac2f5dbafd585dfe31f86a23ebf0d3ba480a9d49ebc87947267b5608d4ea0cd"
+          },
+          "hash": "sha256=eac2f5dbafd585dfe31f86a23ebf0d3ba480a9d49ebc87947267b5608d4ea0cd"
         }
       }
     },
@@ -331,15 +760,80 @@
       }
     },
     {
-      "name": "typing_extensions",
-      "version": "4.16.0",
+      "name": "sse-starlette",
+      "version": "4.0.1",
       "artifact": {
-        "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/35/a0/be6debe162562af0b4cfbe5eaf75b153bd506d10bb7027ee5f559718b5aa/sse_starlette-4.0.1-py3-none-any.whl",
         "archive_info": {
           "hashes": {
-            "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+            "sha256": "6541e721b83e15231fff916d9880249e60a857076ef4366e0006b379584074c5"
           },
-          "hash": "sha256=481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+          "hash": "sha256=6541e721b83e15231fff916d9880249e60a857076ef4366e0006b379584074c5"
+        }
+      }
+    },
+    {
+      "name": "starlette",
+      "version": "1.11.2",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/4f/c5/fe416a5a1e7666ad242bfe3fc875a3e0bc41636d0dbe55392ea6cabdda36/starlette-1.11.2-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "90b90d0111f9dee1411d613b4a57efb31e6cd8c3f506efddd5f7b15dd32e1aa1"
+          },
+          "hash": "sha256=90b90d0111f9dee1411d613b4a57efb31e6cd8c3f506efddd5f7b15dd32e1aa1"
+        }
+      }
+    },
+    {
+      "name": "tqdm",
+      "version": "4.70.2",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/62/3b/1be88874b4a3ba59026e1eb28bf3a1e9b56641162e86cbfd38baeb3282d9/tqdm-4.70.2-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "5420da0446299e28e4ffacbf567e78f76c304202c830ce2d8333284137ec592e"
+          },
+          "hash": "sha256=5420da0446299e28e4ffacbf567e78f76c304202c830ce2d8333284137ec592e"
+        }
+      }
+    },
+    {
+      "name": "truststore",
+      "version": "0.10.5",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/51/e9/3a7820be2bb0fe53b6bc9c3be26d3d1158004e4c3ab953aa6840b955b1e9/truststore-0.10.5-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c"
+          },
+          "hash": "sha256=9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c"
+        }
+      }
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/de/0c/ea2544850a7c135e15033a5c7a8e7211136184b7ae63e2239d557c2b3019/typing_inspection-0.4.5-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39"
+          },
+          "hash": "sha256=bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39"
+        }
+      }
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.58.0",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/0c/91/6f86d2781c752382f77f9b7f1dbbbaafd5172e9cc7b36a9804f99a0d9007/uvicorn-0.58.0-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "438461e63406d4d7688c70cfe5b83ac9bbb3dae0554e653fe4d154c64665603e"
+          },
+          "hash": "sha256=438461e63406d4d7688c70cfe5b83ac9bbb3dae0554e653fe4d154c64665603e"
         }
       }
     },
@@ -366,6 +860,32 @@
             "sha256": "085e0305cfe6f16ab12d72e2024030f5d52674afad6911bb1eee207177b8a748"
           },
           "hash": "sha256=085e0305cfe6f16ab12d72e2024030f5d52674afad6911bb1eee207177b8a748"
+        }
+      }
+    },
+    {
+      "name": "pycparser",
+      "version": "3.12",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/b6/ae/315bbeee126a769cbde43cf4908acb4b40408d8bf8bbf334dd7368d8dadf/pycparser-3.12-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e"
+          },
+          "hash": "sha256=a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e"
+        }
+      }
+    },
+    {
+      "name": "sniffio",
+      "version": "1.3.1",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/e9/44/75a9c9421471a6c4805dbf2356f7c181a29c1879239abab1ea2cc8f38b40/sniffio-1.3.1-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "2f6da418d1f1e0fddd844478f41680e794e6051915791a034ff65e5f100525a2"
+          },
+          "hash": "sha256=2f6da418d1f1e0fddd844478f41680e794e6051915791a034ff65e5f100525a2"
         }
       }
     }
