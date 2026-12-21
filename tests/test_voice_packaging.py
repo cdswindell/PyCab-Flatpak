@@ -72,6 +72,45 @@ class VoicePackagingTests(unittest.TestCase):
             self.assertNotIn("test-placeholder", config.read_text())
             self.assertEqual(values["backend"], "vulkan")
 
+    def test_vocabulary_updates_the_old_default_and_preserves_custom_hints(self):
+        for previous, expected in (
+            (None, VOICE.DEFAULT_VOCABULARY),
+            (
+                VOICE.DEFAULT_VOCABULARY.rstrip() + " Main line or siding.\n",
+                VOICE.DEFAULT_VOCABULARY,
+            ),
+            ("Custom railway words.\n", "Custom railway words.\n"),
+        ):
+            with (
+                self.subTest(previous=previous),
+                tempfile.TemporaryDirectory() as temporary,
+            ):
+                root = Path(temporary)
+                (root / ".env").write_text("OPENAI_API_KEY=test-placeholder\n")
+                config_root = root / "config"
+                config_root.mkdir()
+                vocabulary = config_root / "railway-vocabulary.txt"
+                if previous is not None:
+                    vocabulary.write_text(previous)
+                feature = SimpleNamespace(
+                    read_voice_feature_config=lambda _: SimpleNamespace(configured=True)
+                )
+                with patch.dict(
+                    sys.modules,
+                    {
+                        "pytrain_mcp.feature_config": feature,
+                        "pytrain_mcp.speech_models": SimpleNamespace(
+                            GGML_SMALL_EN="pinned", ensure_model=Mock()
+                        ),
+                        "pytrain_mcp.whisper_local": SimpleNamespace(
+                            check_binary=Mock()
+                        ),
+                    },
+                ):
+                    VOICE.prepare(root, config_root, root / "cache")
+                self.assertEqual(vocabulary.read_text(), expected)
+                self.assertNotIn("Main line or siding.", vocabulary.read_text())
+
     def test_launcher_information_and_explicit_configs_skip_preparation(self):
         for arguments, expected in [
             (["-h"], False),

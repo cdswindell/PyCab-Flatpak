@@ -6,6 +6,12 @@ import os
 import sys
 from pathlib import Path
 
+DEFAULT_VOCABULARY = (
+    "Railway vocabulary: engine, train, diesel, switcher, horn, whistle, bell, "
+    "train brake, coupler, headlight, throttle, momentum. "
+    "Smoke is on, off, low, medium, high. Throw switch through or out.\n"
+)
+
 
 def prepare(runtime, config_root, cache_root):
     env = Path(runtime) / ".env"
@@ -27,10 +33,11 @@ def prepare(runtime, config_root, cache_root):
     root = Path(config_root)
     root.mkdir(parents=True, exist_ok=True)
     vocabulary = root / "railway-vocabulary.txt"
-    if not vocabulary.exists():
-        vocabulary.write_text(
-            "Railway vocabulary: engine, train, diesel, switcher, horn, whistle, bell, train brake, coupler, headlight, throttle, momentum. Smoke is on, off, low, medium, high. Throw switch through or out. Main line or siding.\n"
-        )
+    # Upgrade the previous shipped default while preserving user-written hints.
+    if not vocabulary.exists() or vocabulary.read_text().strip() == (
+        DEFAULT_VOCABULARY.strip() + " Main line or siding."
+    ):
+        vocabulary.write_text(DEFAULT_VOCABULARY)
     config = root / "voice.json"
     temporary = root / "voice.json.tmp"
     temporary.write_text(
