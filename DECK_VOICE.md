@@ -2,7 +2,9 @@
 
 Normal release lock resolution includes `pytrain-mcp[openai,local-voice]==0.9.4`.
 The Flatpak builds pinned whisper.cpp inside its own SDK with Vulkan, rather than
-copying the benchmark's host-linked executable. A PulseAudio socket exposes input
+copying the benchmark's host-linked executable. A pinned SPIRV-Headers module
+supplies the CMake package missing from the SDK; its build-only files are removed
+from the finished bundle. A PulseAudio socket exposes input
 through the session's PipeWire/PulseAudio service. These resources add disk usage
 to the Deck package, but do not load a recognizer or open a microphone by default.
 

@@ -47,6 +47,20 @@ modules:
         url: https://kerberos.org/dist/krb5/1.22/krb5-1.22.3.tar.gz
         sha256: fe90af8441ad9fa9b064b8e53077cefb782a96f8a68276b031dc54af1789ff0b
 
+  # The SDK ships Vulkan/glslc but not the SPIRV-Headers CMake package.
+  # These headers are needed only while building whisper.cpp's Vulkan backend.
+  - name: spirv-headers
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DSPIRV_HEADERS_ENABLE_TESTS=OFF
+      - -DSPIRV_HEADERS_ENABLE_INSTALL=ON
+    cleanup:
+      - '*'
+    sources:
+      - type: git
+        url: https://github.com/KhronosGroup/SPIRV-Headers.git
+        commit: 29981f65241605e08b0ede4cfeb999fe3b723c6a
+
   - name: whisper-vulkan
     buildsystem: simple
     build-commands:
