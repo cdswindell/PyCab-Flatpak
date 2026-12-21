@@ -58,7 +58,15 @@ jobs:
         env:
           GUI: ${{ steps.versions.outputs.gui }}
           TAG: ${{ steps.versions.outputs.tag }}
-        run: python scripts/resolve-qt-lock.py "$GUI" "$TAG" && python scripts/validate-qt-lock.py
+          REBUILD: ${{ inputs.rebuild || false }}
+        run: |
+          if [[ "$REBUILD" == true ]]; then
+            python scripts/validate-qt-lock.py
+            python scripts/revise-bundle-tag.py "$GUI" "$TAG"
+          else
+            python scripts/resolve-qt-lock.py "$GUI" "$TAG"
+          fi
+          python scripts/validate-qt-lock.py
       - name: Commit release inputs and dispatch bundle build
         if: steps.versions.outputs.ready == 'true'
         env:
