@@ -29,7 +29,7 @@ def prepare(runtime, config_root, cache_root):
     vocabulary = root / "railway-vocabulary.txt"
     if not vocabulary.exists():
         vocabulary.write_text(
-            "Railway vocabulary: locomotive, train, diesel, switcher, Amtrak, horn, whistle, bell, train brake, coupler, headlight, throttle, momentum. Smoke is on, off, low, medium, high. Throw switch through or out. Main line or siding.\n"
+            "Railway vocabulary: engine, train, diesel, switcher, horn, whistle, bell, train brake, coupler, headlight, throttle, momentum. Smoke is on, off, low, medium, high. Throw switch through or out. Main line or siding.\n"
         )
     config = root / "voice.json"
     temporary = root / "voice.json.tmp"
