@@ -132,12 +132,28 @@ class VoicePackagingTests(unittest.TestCase):
             entry.write_text('parser.add_argument("-voice-config")')
             distribution = SimpleNamespace(
                 metadata=SimpleNamespace(get_all=lambda _: ["voice"]),
-                requires=['pytrain-mcp==0.9.5; extra == "voice"'],
+                requires=['pytrain-mcp[openai,local-voice]==0.9.5; extra == "voice"'],
                 files=["pytrain_ui/qt/pycab.py", "pytrain_ui/qt/local_voice.py"],
                 locate_file=lambda _: entry,
             )
-            resolver.validate_gui_voice(distribution)
-            distribution.requires = ['pytrain-mcp==0.9.3; extra == "voice"']
+            for version in ("0.9.5", "0.9.7"):
+                distribution.requires = [
+                    f'pytrain-mcp[openai,local-voice]=={version}; extra == "voice"'
+                ]
+                self.assertEqual(
+                    resolver.validate_gui_voice(distribution, version), version
+                )
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                resolver.validate_gui_voice(distribution, "0.9.5")
+            for spec in (">=0.9.5", "==0.9.*", "==0.9.8rc1"):
+                distribution.requires = [
+                    f'pytrain-mcp[openai,local-voice]{spec}; extra == "voice"'
+                ]
+                with self.assertRaises(ValueError):
+                    resolver.validate_gui_voice(distribution)
+            distribution.requires = [
+                'pytrain-mcp[openai,local-voice]==0.9.3; extra == "voice"'
+            ]
             with self.assertRaisesRegex(ValueError, "0.9.5"):
                 resolver.validate_gui_voice(distribution)
             distribution.metadata = SimpleNamespace(get_all=lambda _: [])
@@ -222,10 +238,13 @@ class VoicePackagingTests(unittest.TestCase):
                 self.assertEqual(calls.read_text().splitlines(), ["install", "run"])
 
     def test_normal_release_resolves_voice_in_target_lock(self):
-        source = (ROOT / "scripts/resolve-qt-lock.py").read_text()
-        self.assertIn(
-            'requirements.append("pytrain-mcp[openai,local-voice]==0.9.5")', source
+        spec = importlib.util.spec_from_file_location(
+            "voice_requirement_resolver", ROOT / "scripts/resolve-qt-lock.py"
         )
+        resolver = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(resolver)
+        requirements, _ = resolver.requested_requirements("2.20.1", "v2.20.1")
+        self.assertEqual(requirements, ["pycab-qt-nogpio[voice]==2.20.1"])
 
 
 if __name__ == "__main__":

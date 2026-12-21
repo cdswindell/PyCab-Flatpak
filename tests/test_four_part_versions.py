@@ -118,7 +118,7 @@ class MaintenanceReleaseTests(unittest.TestCase):
                 VALIDATOR.validate(root)
             self.assertEqual(
                 RESOLVER.requested_requirements("2.17.15.1", "v2.17.15.1"),
-                (["pycab-qt-nogpio==2.17.15.1"], {}),
+                (["pycab-qt-nogpio[voice]==2.17.15.1"], {}),
             )
             for filename in (
                 "pycab_qt_nogpio-2.17.15.1+g123-py3-none-any.whl",
@@ -154,7 +154,7 @@ class MaintenanceReleaseTests(unittest.TestCase):
         ) as request:
             self.assertEqual(
                 RESOLVER.published_gui_requirement("2.17.15.1"),
-                "pycab-qt-nogpio @ " + url + "#sha256=" + "ab" * 32,
+                "pycab-qt-nogpio[voice] @ " + url + "#sha256=" + "ab" * 32,
             )
         request.assert_called_once_with(
             "https://pypi.org/pypi/pycab-qt-nogpio/2.17.15.1/json", timeout=30

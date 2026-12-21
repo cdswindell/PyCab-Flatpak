@@ -1,6 +1,8 @@
 # Optional voice in normal Deck updates
 
-Normal release lock resolution includes `pytrain-mcp[openai,local-voice]==0.9.5`.
+Normal release lock resolution installs the GUI's `voice` extra, including the
+exact shared MCP release declared by that GUI. PyCab 2.20.1 declares MCP 0.9.5;
+newer GUI releases can declare newer MCP versions without another Flatpak SDK pin.
 The Flatpak builds pinned whisper.cpp inside its own SDK with Vulkan, rather than
 copying the benchmark's host-linked executable. A pinned SPIRV-Headers module
 supplies the CMake package missing from the SDK; its build-only files are removed
@@ -23,9 +25,9 @@ L5/R5 remain chatter. Text interpretation uses the configured key; audio stays l
 
 ## Validation and release requirement
 
-The committed lock currently represents an older GUI release. **Regenerate the
-Linux x86_64/Python3.14 lock through the existing release workflow before building
-this change.** Do not manually add guessed transitive versions. The new GUI must
+Regenerate the Linux x86_64/Python3.14 lock through the existing release workflow
+for each newly published GUI. Packaging-only revisions preserve the exact existing
+lock and artifact provenance. Do not manually add guessed transitive versions. The new GUI must
 contain the shared voice controller and accept `-voice-config`.
 
 Mac cannot run the Linux Flatpak SDK. CI must verify Vulkan headers and `glslc`
@@ -41,7 +43,8 @@ A normal branch push does not publish a Flatpak. `auto-release.yml` runs weekly,
 on manual dispatch, or on the `pycab-qt-release` repository dispatch sent by the
 PyCab release workflow. It resolves and validates a fresh target lock **before**
 committing release inputs or creating a Flatpak tag. Capability validation rejects
-GUI wheels without the voice extra, a voice MCP requirement accepting 0.9.5, the
+GUI wheels without the voice extra, one exact stable MCP pin at least 0.9.5 with
+its OpenAI/local-voice extras, the
 shared controller, and the `-voice-config` entry path. Direct bundle builds apply
 the same capability check after installation. Both published and development
 wheel resolution use this gate.
@@ -75,3 +78,8 @@ checksum/launch check inside the actual Platform runtime before uploading or
 publishing it. This does not open a microphone, download model weights, connect
 to a layout, or read credentials. Runtime checksum verification remains enabled.
 The validation script reinstalls the app and is intended for disposable CI runners.
+
+The resolved and installed SDK version must match the GUI's exact declared pin.
+Ranges, wildcard pins, prereleases, and mismatched installed SDK versions are
+rejected before a release lock/tag is written. Source GUI wheels use the same
+`voice` extra so development and published resolution follow identical rules.

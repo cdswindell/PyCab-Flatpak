@@ -44,7 +44,7 @@ class SourceWheelTests(unittest.TestCase):
     def test_published_package_resolution_remains_stable_only(self):
         self.assertEqual(
             RESOLVER.requested_requirements("2.17.6", "v2.17.6"),
-            (["pycab-qt-nogpio==2.17.6"], {}),
+            (["pycab-qt-nogpio[voice]==2.17.6"], {}),
         )
         for version in ("2.17.6+g123abc", "2.17.7.dev1", "2.18.0rc1"):
             with (

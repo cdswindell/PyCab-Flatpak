@@ -19,7 +19,7 @@ def requested_requirements(gui_version, flatpak_tag, wheels=None):
             raise ValueError("Use a stable numeric GUI version for published packages")
         if "-dev." in flatpak_tag:
             raise ValueError("Development bundles require both source wheels")
-        return [f"pycab-qt-nogpio=={gui_version}"], {}
+        return [f"pycab-qt-nogpio[voice]=={gui_version}"], {}
     # Production resolution remains standard-library-only. The development workflow
     # installs build tools, including packaging, before resolving source wheels.
     from packaging.utils import parse_wheel_filename
@@ -46,26 +46,54 @@ def requested_requirements(gui_version, flatpak_tag, wheels=None):
         )
     if Version(versions["pycab-qt-nogpio"]) != requested:
         raise ValueError("The GUI source wheel does not match the requested version")
-    return [str(path.resolve()) for path in paths], versions
+    requirements = [
+        f"pycab-qt-nogpio[voice] @ {path.resolve().as_uri()}"
+        if path.name.startswith("pycab_qt_nogpio-")
+        else str(path.resolve())
+        for path in paths
+    ]
+    return requirements, versions
 
 
-def validate_gui_voice(distribution):
+def validate_gui_voice(distribution, sdk_version=None):
     """Reject an old host before a release lock or tag can be written."""
     from packaging.requirements import Requirement
+    from packaging.version import Version
 
     if "voice" not in (distribution.metadata.get_all("Provides-Extra") or []):
         raise ValueError("The selected GUI does not provide the voice extra")
     candidates = [Requirement(value) for value in distribution.requires or []]
-    accepted = any(
-        requirement.name.lower().replace("_", "-") == "pytrain-mcp"
+    bindings = [
+        requirement
+        for requirement in candidates
+        if requirement.name.lower().replace("_", "-") == "pytrain-mcp"
         and requirement.marker is not None
         and requirement.marker.evaluate({"extra": "voice"})
         and not requirement.marker.evaluate({"extra": ""})
-        and "0.9.5" in requirement.specifier
-        for requirement in candidates
-    )
-    if not accepted:
-        raise ValueError("GUI voice support must accept pytrain-mcp 0.9.5")
+    ]
+    if len(bindings) != 1:
+        raise ValueError(
+            "GUI voice support must declare one exact pytrain-mcp pin >=0.9.5"
+        )
+    binding = bindings[0]
+    pins = list(binding.specifier)
+    if len(pins) != 1 or pins[0].operator != "==" or "*" in pins[0].version:
+        raise ValueError(
+            "GUI voice support must declare one exact pytrain-mcp pin >=0.9.5"
+        )
+    sdk = Version(pins[0].version)
+    if sdk < Version("0.9.5") or sdk.is_prerelease or sdk.is_devrelease or sdk.local:
+        raise ValueError(
+            "GUI voice support requires a stable pytrain-mcp release >=0.9.5"
+        )
+    if not {"openai", "local-voice"} <= binding.extras:
+        raise ValueError(
+            "GUI voice support must include OpenAI and local-voice dependencies"
+        )
+    if sdk_version is not None and Version(sdk_version) != sdk:
+        raise ValueError(
+            "Installed MCP version does not match the GUI's exact voice pin"
+        )
     paths = {str(path) for path in distribution.files or []}
     required = {"pytrain_ui/qt/local_voice.py", "pytrain_ui/qt/pycab.py"}
     if not required <= paths:
@@ -73,6 +101,7 @@ def validate_gui_voice(distribution):
     entry = distribution.locate_file("pytrain_ui/qt/pycab.py").read_text()
     if '"-voice-config"' not in entry:
         raise ValueError("The selected GUI cannot accept a Deck voice configuration")
+    return str(sdk) if sdk_version is None else sdk_version
 
 
 def published_gui_requirement(gui_version):
@@ -108,7 +137,7 @@ def published_gui_requirement(gui_version):
         or not re.fullmatch(r"[0-9a-fA-F]{64}", digest)
     ):
         raise ValueError("Invalid published GUI wheel URL or SHA-256")
-    return f"pycab-qt-nogpio @ {url}#sha256={digest}"
+    return f"pycab-qt-nogpio[voice] @ {url}#sha256={digest}"
 
 
 def validate_resolved_versions(pins, gui_version, source_versions):
@@ -142,8 +171,7 @@ def main():
         parser.error("Resolve this lock on Linux x86_64 using Python 3.14")
     if args.wheels is None:
         requirements = [published_gui_requirement(args.gui_version)]
-    # Resolve voice alongside the GUI on the actual Linux/Python target.
-    requirements.append("pytrain-mcp[openai,local-voice]==0.9.5")
+    # The GUI's voice extra supplies its exact shared SDK version on the target.
     with tempfile.TemporaryDirectory(prefix="pycab-lock-") as temporary:
         env = Path(temporary)
         subprocess.run([sys.executable, "-m", "venv", str(env)], check=True)
@@ -154,7 +182,7 @@ def main():
             check=True,
         )
         subprocess.run([python, "-m", "pip", "check"], check=True)
-        subprocess.run(
+        expected_sdk = subprocess.check_output(
             [
                 python,
                 "-c",
@@ -162,17 +190,18 @@ def main():
                     "import importlib.util, importlib.metadata as m, sys; "
                     "s=importlib.util.spec_from_file_location('resolver',sys.argv[1]); "
                     "module=importlib.util.module_from_spec(s); s.loader.exec_module(module); "
-                    "module.validate_gui_voice(m.distribution('pycab-qt-nogpio'))"
+                    "print(module.validate_gui_voice(m.distribution('pycab-qt-nogpio'), "
+                    "m.version('pytrain-mcp')))"
                 ),
                 str(Path(__file__).resolve()),
             ],
-            check=True,
-        )
+            text=True,
+        ).strip()
         code = "import importlib.metadata as m, json; print(json.dumps({d.metadata['Name'].lower().replace('_','-'): d.version for d in m.distributions() if d.metadata['Name'].lower() != 'pip'}))"
         pins = json.loads(subprocess.check_output([python, "-c", code], text=True))
         validate_resolved_versions(pins, args.gui_version, source_versions)
-        if pins.get("pytrain-mcp") != "0.9.5":
-            raise ValueError("The Deck voice payload requires MCP 0.9.5")
+        if pins.get("pytrain-mcp") != expected_sdk:
+            raise ValueError("The Deck SDK must match the GUI's exact voice dependency")
         if any(
             name in pins
             for name in (

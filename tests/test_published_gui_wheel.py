@@ -46,7 +46,7 @@ class PublishedWheelTests(unittest.TestCase):
 
     def test_direct_wheel_is_bound_to_the_published_hash_without_index_lookup(self):
         self.assertEqual(
-            self.resolve(), f"pycab-qt-nogpio @ {self.url}#sha256={self.digest}"
+            self.resolve(), f"pycab-qt-nogpio[voice] @ {self.url}#sha256={self.digest}"
         )
 
     def test_yanked_missing_or_duplicate_wheels_are_rejected(self):
