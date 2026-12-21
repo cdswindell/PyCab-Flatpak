@@ -164,7 +164,7 @@ modules:
       - install -Dm644 release-tag /app/share/pycab/release-tag
       - install -Dm755 pycab-flatpak /app/bin/pycab-flatpak
       - install -Dm755 scripts/prepare-deck-voice.py /app/bin/prepare-deck-voice
-      - /app/bin/python3 -c "import pytrain_mcp; from importlib.metadata import version; assert version('pytrain-mcp') == '0.9.4'"
+      - /app/bin/python3 -c "import pytrain_mcp; from importlib.metadata import version; assert version('pytrain-mcp') == '0.9.5'"
       - install -Dm755 pycab-steam /app/share/pycab/pycab-steam
       - install -Dm644 build-info /app/share/pycab/build-info
       - install -Dm644 release-inputs.json /app/share/pycab/release-inputs.json

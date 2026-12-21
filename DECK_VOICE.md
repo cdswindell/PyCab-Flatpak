@@ -1,6 +1,6 @@
 # Optional voice in normal Deck updates
 
-Normal release lock resolution includes `pytrain-mcp[openai,local-voice]==0.9.4`.
+Normal release lock resolution includes `pytrain-mcp[openai,local-voice]==0.9.5`.
 The Flatpak builds pinned whisper.cpp inside its own SDK with Vulkan, rather than
 copying the benchmark's host-linked executable. A pinned SPIRV-Headers module
 supplies the CMake package missing from the SDK; its build-only files are removed
@@ -41,7 +41,7 @@ A normal branch push does not publish a Flatpak. `auto-release.yml` runs weekly,
 on manual dispatch, or on the `pycab-qt-release` repository dispatch sent by the
 PyCab release workflow. It resolves and validates a fresh target lock **before**
 committing release inputs or creating a Flatpak tag. Capability validation rejects
-GUI wheels without the voice extra, a voice MCP requirement accepting 0.9.4, the
+GUI wheels without the voice extra, a voice MCP requirement accepting 0.9.5, the
 shared controller, and the `-voice-config` entry path. Direct bundle builds apply
 the same capability check after installation. Both published and development
 wheel resolution use this gate.

@@ -61,11 +61,11 @@ def validate_gui_voice(distribution):
         and requirement.marker is not None
         and requirement.marker.evaluate({"extra": "voice"})
         and not requirement.marker.evaluate({"extra": ""})
-        and "0.9.4" in requirement.specifier
+        and "0.9.5" in requirement.specifier
         for requirement in candidates
     )
     if not accepted:
-        raise ValueError("GUI voice support must accept pytrain-mcp 0.9.4")
+        raise ValueError("GUI voice support must accept pytrain-mcp 0.9.5")
     paths = {str(path) for path in distribution.files or []}
     required = {"pytrain_ui/qt/local_voice.py", "pytrain_ui/qt/pycab.py"}
     if not required <= paths:
@@ -143,7 +143,7 @@ def main():
     if args.wheels is None:
         requirements = [published_gui_requirement(args.gui_version)]
     # Resolve voice alongside the GUI on the actual Linux/Python target.
-    requirements.append("pytrain-mcp[openai,local-voice]==0.9.4")
+    requirements.append("pytrain-mcp[openai,local-voice]==0.9.5")
     with tempfile.TemporaryDirectory(prefix="pycab-lock-") as temporary:
         env = Path(temporary)
         subprocess.run([sys.executable, "-m", "venv", str(env)], check=True)
@@ -171,8 +171,8 @@ def main():
         code = "import importlib.metadata as m, json; print(json.dumps({d.metadata['Name'].lower().replace('_','-'): d.version for d in m.distributions() if d.metadata['Name'].lower() != 'pip'}))"
         pins = json.loads(subprocess.check_output([python, "-c", code], text=True))
         validate_resolved_versions(pins, args.gui_version, source_versions)
-        if pins.get("pytrain-mcp") != "0.9.4":
-            raise ValueError("The Deck voice payload requires MCP 0.9.4")
+        if pins.get("pytrain-mcp") != "0.9.5":
+            raise ValueError("The Deck voice payload requires MCP 0.9.5")
         if any(
             name in pins
             for name in (

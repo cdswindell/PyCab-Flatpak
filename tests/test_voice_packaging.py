@@ -132,13 +132,13 @@ class VoicePackagingTests(unittest.TestCase):
             entry.write_text('parser.add_argument("-voice-config")')
             distribution = SimpleNamespace(
                 metadata=SimpleNamespace(get_all=lambda _: ["voice"]),
-                requires=['pytrain-mcp==0.9.4; extra == "voice"'],
+                requires=['pytrain-mcp==0.9.5; extra == "voice"'],
                 files=["pytrain_ui/qt/pycab.py", "pytrain_ui/qt/local_voice.py"],
                 locate_file=lambda _: entry,
             )
             resolver.validate_gui_voice(distribution)
             distribution.requires = ['pytrain-mcp==0.9.3; extra == "voice"']
-            with self.assertRaisesRegex(ValueError, "0.9.4"):
+            with self.assertRaisesRegex(ValueError, "0.9.5"):
                 resolver.validate_gui_voice(distribution)
             distribution.metadata = SimpleNamespace(get_all=lambda _: [])
             with self.assertRaisesRegex(ValueError, "voice extra"):
@@ -154,7 +154,7 @@ class VoicePackagingTests(unittest.TestCase):
     def test_normal_release_resolves_voice_in_target_lock(self):
         source = (ROOT / "scripts/resolve-qt-lock.py").read_text()
         self.assertIn(
-            'requirements.append("pytrain-mcp[openai,local-voice]==0.9.4")', source
+            'requirements.append("pytrain-mcp[openai,local-voice]==0.9.5")', source
         )
 
 
