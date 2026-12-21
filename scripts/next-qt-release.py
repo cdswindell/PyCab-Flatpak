@@ -1,5 +1,6 @@
 """Select an independently increasing bundle version for a published GUI release."""
 
+import argparse
 import json
 import re
 import subprocess
@@ -15,7 +16,11 @@ def release_key(version):
 
 
 def main():
-    version = sys.argv[1] if len(sys.argv) > 1 else ""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("gui_version", nargs="?", default="")
+    parser.add_argument("--rebuild", action="store_true")
+    args = parser.parse_args(sys.argv[1:])
+    version = args.gui_version
     if not version:
         with urllib.request.urlopen(
             "https://pypi.org/pypi/pycab-qt-nogpio/json", timeout=30
@@ -44,7 +49,25 @@ def main():
     if current.get("gui_version") and release_key(
         current["gui_version"]
     ) == release_key(version):
-        print("already-built")
+        if not args.rebuild:
+            print("already-built")
+            return
+        match = re.fullmatch(
+            r"(v[0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?)(?:-[1-9][0-9]*)?",
+            current.get("flatpak_tag", ""),
+        )
+        if match is None:
+            raise SystemExit(
+                "A packaging rebuild requires a stable current Flatpak tag"
+            )
+        base = match.group(1)
+        tags = subprocess.check_output(["git", "tag", "--list", base + "*"], text=True)
+        revisions = [0]
+        for tag in tags.splitlines():
+            revision = re.fullmatch(re.escape(base) + r"-([1-9][0-9]*)", tag)
+            if revision:
+                revisions.append(int(revision.group(1)))
+        print(version, f"{base}-{max(revisions) + 1}")
         return
     previous = current.get("gui_version")
     if previous and release_key(version) < release_key(previous):

@@ -206,3 +206,10 @@ images remain in persistent cache storage.
 For a failed production build, rerun release.yml against the existing bundle tag;
 creating another GUI release is unnecessary. New packaging changes require a newer
 bundle revision. See QT_MIGRATION.md for acceptance gates and current limitations.
+
+
+For a packaging-only correction to the currently published GUI, manually run
+`auto-release.yml` with that `gui_version` and `rebuild=true`. This preserves the
+GUI/core versions and creates a new immutable packaging revision such as
+`v2.20.1-1`. Normal scheduled and GUI-publication runs still skip an already-built
+GUI. The same lock, build, installed-bundle validation and publication gates apply.

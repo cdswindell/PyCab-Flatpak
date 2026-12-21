@@ -3,6 +3,16 @@ on:
   schedule:
     - cron: '17 9 * * 0'
   workflow_dispatch:
+    inputs:
+      gui_version:
+        description: "Published GUI version (blank selects latest)"
+        required: false
+        type: string
+      rebuild:
+        description: "Create a new packaging revision for the current GUI version"
+        required: false
+        default: false
+        type: boolean
   repository_dispatch:
     types: [pycab-qt-release]
 permissions:
@@ -28,10 +38,13 @@ jobs:
       - name: Select independent GUI and bundle versions
         id: versions
         env:
-          GUI_VERSION: ${{ github.event.client_payload.gui_version || '' }}
+          GUI_VERSION: ${{ inputs.gui_version || github.event.client_payload.gui_version || '' }}
+          REBUILD: ${{ inputs.rebuild || false }}
         run: |
           set -euo pipefail
-          CHOICE="$(python scripts/next-qt-release.py "$GUI_VERSION")"
+          REBUILD_ARGS=()
+          if [[ "$REBUILD" == true ]]; then REBUILD_ARGS+=(--rebuild); fi
+          CHOICE="$(python scripts/next-qt-release.py "$GUI_VERSION" "${REBUILD_ARGS[@]}")"
           if [[ "$CHOICE" == already-built ]]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
             exit 0

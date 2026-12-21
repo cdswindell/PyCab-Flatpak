@@ -108,12 +108,19 @@ class QtCutoverTests(unittest.TestCase):
 
 
 class BundleVersionTests(unittest.TestCase):
-    def select(self, gui_version, previous_gui, tags):
-        metadata = json.dumps({"gui_version": previous_gui})
+    def select(self, gui_version, previous_gui, tags, *, rebuild=False, bundle=None):
+        metadata = json.dumps(
+            {"gui_version": previous_gui, "flatpak_tag": bundle or f"v{previous_gui}"}
+        )
         packages = json.dumps({"urls": [{"yanked": False}]}).encode()
         output = io.StringIO()
         with (
-            patch.object(NEXT_RELEASE.sys, "argv", ["next-qt-release.py", gui_version]),
+            patch.object(
+                NEXT_RELEASE.sys,
+                "argv",
+                ["next-qt-release.py", gui_version]
+                + (["--rebuild"] if rebuild else []),
+            ),
             patch.object(NEXT_RELEASE.Path, "read_text", return_value=metadata),
             patch.object(NEXT_RELEASE.subprocess, "check_output", return_value=tags),
             patch.object(
@@ -137,6 +144,40 @@ class BundleVersionTests(unittest.TestCase):
 
     def test_already_locked_gui_is_not_rebuilt(self):
         self.assertEqual(self.select("2.17.6", "2.17.6", "v2.17.6\n"), "already-built")
+
+    def test_explicit_rebuild_keeps_gui_and_creates_a_packaging_revision(self):
+        self.assertEqual(
+            self.select("2.20.1", "2.20.1", "v2.20.1\n", rebuild=True),
+            "2.20.1 v2.20.1-1",
+        )
+
+    def test_packaging_rebuild_never_reuses_an_existing_revision(self):
+        self.assertEqual(
+            self.select(
+                "2.20.1",
+                "2.20.1",
+                "v2.20.1\nv2.20.1-1\nv2.20.1-3\n",
+                rebuild=True,
+                bundle="v2.20.1-1",
+            ),
+            "2.20.1 v2.20.1-4",
+        )
+
+    def test_rebuild_preserves_independent_bundle_width(self):
+        self.assertEqual(
+            self.select(
+                "2.20.0.1",
+                "2.20.0.1",
+                "v2.20.1\n",
+                rebuild=True,
+                bundle="v2.20.1",
+            ),
+            "2.20.0.1 v2.20.1-1",
+        )
+
+    def test_rebuild_rejects_an_unversioned_bundle(self):
+        with self.assertRaisesRegex(SystemExit, "stable current Flatpak tag"):
+            self.select("2.20.1", "2.20.1", "", rebuild=True, bundle="development")
 
 
 class HostRestartTests(unittest.TestCase):
