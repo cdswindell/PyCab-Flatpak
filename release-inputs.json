@@ -1,33 +1,33 @@
 {
-  "gui_version": "2.20.2",
+  "gui_version": "2.20.2.2",
   "core_version": "2.20.2",
-  "flatpak_tag": "v2.20.2",
+  "flatpak_tag": "v2.20.3",
   "python": "3.14.8",
   "architecture": "x86_64",
   "artifacts": [
     {
       "name": "pycab-qt-nogpio",
-      "version": "2.20.2",
+      "version": "2.20.2.2",
       "artifact": {
-        "url": "https://files.pythonhosted.org/packages/bf/7f/f56e30a699fe68826a723da97328a6b156b6a512eebb52ff5e83acd75434/pycab_qt_nogpio-2.20.2-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/50/1e/14a82f77b983f2f27030660803250eadfd611b71ecfbc91934874ce6dafc/pycab_qt_nogpio-2.20.2.2-py3-none-any.whl",
         "archive_info": {
           "hashes": {
-            "sha256": "9a9846964f6cd3359296f39b80bd5c36ffd58fb6f7b3d52d7ea4b9fa0eaf5289"
+            "sha256": "e6a2e822461604d9437371d993d28f44e017fde0e240488ccd856ea67d50f4d6"
           },
-          "hash": "sha256=9a9846964f6cd3359296f39b80bd5c36ffd58fb6f7b3d52d7ea4b9fa0eaf5289"
+          "hash": "sha256=e6a2e822461604d9437371d993d28f44e017fde0e240488ccd856ea67d50f4d6"
         }
       }
     },
     {
       "name": "pytrain-mcp",
-      "version": "0.9.10",
+      "version": "0.9.11",
       "artifact": {
-        "url": "https://files.pythonhosted.org/packages/6f/e5/5dcfe613b193d145ae43b72c39e552eb922961fbf4e9decbd2440d5fff41/pytrain_mcp-0.9.10-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/97/8e/b0569725208644e59e9cfa13cc39309a672237ff9940b425cc929d1cb064/pytrain_mcp-0.9.11-py3-none-any.whl",
         "archive_info": {
           "hashes": {
-            "sha256": "b87191552e5ac4bf360313051c0a8b601ca4c05a513bb403e5cce16f473bbf91"
+            "sha256": "16658de92584da0be543f82261b1faf672ee23cb1ff195b0e9018f4b48693cbe"
           },
-          "hash": "sha256=b87191552e5ac4bf360313051c0a8b601ca4c05a513bb403e5cce16f473bbf91"
+          "hash": "sha256=16658de92584da0be543f82261b1faf672ee23cb1ff195b0e9018f4b48693cbe"
         }
       }
     },

@@ -29,7 +29,7 @@ opentelemetry-api==1.46.2
 packaging==26.4
 pillow==13.0.0
 psutil==7.2.2
-pycab-qt-nogpio==2.20.2
+pycab-qt-nogpio==2.20.2.2
 pycparser==3.12
 pydantic==2.14.4
 pydantic-core==2.50.5
@@ -43,7 +43,7 @@ pyside6-pdf==6.12.1.140
 pyside6-webengine==6.12.1.140
 python-dotenv==1.2.4
 python-multipart==0.0.37
-pytrain-mcp==0.9.10
+pytrain-mcp==0.9.11
 pytrain-ogr-nogpio==2.20.2
 pyyaml==6.0.5
 range-key-dict==1.1.0
