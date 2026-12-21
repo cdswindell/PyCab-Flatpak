@@ -1,33 +1,33 @@
 {
-  "gui_version": "2.20.1",
-  "core_version": "2.20.1",
-  "flatpak_tag": "v2.20.1-1",
+  "gui_version": "2.20.2",
+  "core_version": "2.20.2",
+  "flatpak_tag": "v2.20.2",
   "python": "3.14.8",
   "architecture": "x86_64",
   "artifacts": [
     {
       "name": "pycab-qt-nogpio",
-      "version": "2.20.1",
+      "version": "2.20.2",
       "artifact": {
-        "url": "https://files.pythonhosted.org/packages/c2/82/e57e26e313f35a9500aaea45a99ad129536fc932628de1ee454f671236f7/pycab_qt_nogpio-2.20.1-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/bf/7f/f56e30a699fe68826a723da97328a6b156b6a512eebb52ff5e83acd75434/pycab_qt_nogpio-2.20.2-py3-none-any.whl",
         "archive_info": {
           "hashes": {
-            "sha256": "f341ab98d6338c28bee515d1040ff9616f624845483bf1f29a12a7edc427478e"
+            "sha256": "9a9846964f6cd3359296f39b80bd5c36ffd58fb6f7b3d52d7ea4b9fa0eaf5289"
           },
-          "hash": "sha256=f341ab98d6338c28bee515d1040ff9616f624845483bf1f29a12a7edc427478e"
+          "hash": "sha256=9a9846964f6cd3359296f39b80bd5c36ffd58fb6f7b3d52d7ea4b9fa0eaf5289"
         }
       }
     },
     {
       "name": "pytrain-mcp",
-      "version": "0.9.5",
+      "version": "0.9.10",
       "artifact": {
-        "url": "https://files.pythonhosted.org/packages/82/55/2ca409d9b406158f689ec705a19cfbd8d2ce6ee0ed20decf3b704a6c46df/pytrain_mcp-0.9.5-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/6f/e5/5dcfe613b193d145ae43b72c39e552eb922961fbf4e9decbd2440d5fff41/pytrain_mcp-0.9.10-py3-none-any.whl",
         "archive_info": {
           "hashes": {
-            "sha256": "fd396136aee76fb5d5543f5cf24d1d6766795f6de35641d9288485afc0f43c8b"
+            "sha256": "b87191552e5ac4bf360313051c0a8b601ca4c05a513bb403e5cce16f473bbf91"
           },
-          "hash": "sha256=fd396136aee76fb5d5543f5cf24d1d6766795f6de35641d9288485afc0f43c8b"
+          "hash": "sha256=b87191552e5ac4bf360313051c0a8b601ca4c05a513bb403e5cce16f473bbf91"
         }
       }
     },
@@ -150,27 +150,40 @@
     },
     {
       "name": "openai",
-      "version": "2.54.0",
+      "version": "3.74.1",
       "artifact": {
-        "url": "https://files.pythonhosted.org/packages/64/a8/bb76c7356de8ad57f59d5ff993d434df0607f07f08bcc9c9a5c275e399c0/openai-2.54.0-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/b3/a5/1769fc64d784b4678f0d7b385aad5fd2789edcfa3cd4423bdfb2ee64c579/openai-3.74.1-py3-none-any.whl",
         "archive_info": {
           "hashes": {
-            "sha256": "89089789197ccdb87f173a03145ed1598d00795220c93e96cf712b1cbf5e5f2b"
+            "sha256": "9ec74ea45877387c6eb84c18eeedf2b7ca1327cd164d1a3abe1cb0d36cd28c6a"
           },
-          "hash": "sha256=89089789197ccdb87f173a03145ed1598d00795220c93e96cf712b1cbf5e5f2b"
+          "hash": "sha256=9ec74ea45877387c6eb84c18eeedf2b7ca1327cd164d1a3abe1cb0d36cd28c6a"
         }
       }
     },
     {
-      "name": "distro",
-      "version": "1.9.0",
+      "name": "httpx2",
+      "version": "2.18.1",
       "artifact": {
-        "url": "https://files.pythonhosted.org/packages/12/b3/231ffd4ab1fc9d679809f356cebee130ac7daa00d6d6f3206dd4fd137e9e/distro-1.9.0-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/ec/bc/be583006efe6a5bd50d64d3bbbea90d2bd42a5541868eda4d13359e17d18/httpx2-2.18.1-py3-none-any.whl",
         "archive_info": {
           "hashes": {
-            "sha256": "7bffd925d65168f85027d8da9af6bddab658135b840670a223589bc0c8ef02b2"
+            "sha256": "72412b3d2491b60287ed0d261b197e3b1b884212a2054925cc486a8f3d878372"
           },
-          "hash": "sha256=7bffd925d65168f85027d8da9af6bddab658135b840670a223589bc0c8ef02b2"
+          "hash": "sha256=72412b3d2491b60287ed0d261b197e3b1b884212a2054925cc486a8f3d878372"
+        }
+      }
+    },
+    {
+      "name": "httpcore2",
+      "version": "2.18.1",
+      "artifact": {
+        "url": "https://files.pythonhosted.org/packages/3a/99/f09b0debe5548a1c72bda118309d664b281d463670d7afc54094e21784ab/httpcore2-2.18.1-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "7efa2a2bb6ee1c499859276252e65083b7ac434f9781a96c9a6d7178b9eec252"
+          },
+          "hash": "sha256=7efa2a2bb6ee1c499859276252e65083b7ac434f9781a96c9a6d7178b9eec252"
         }
       }
     },
@@ -306,14 +319,14 @@
     },
     {
       "name": "pytrain-ogr-nogpio",
-      "version": "2.20.1",
+      "version": "2.20.2",
       "artifact": {
-        "url": "https://files.pythonhosted.org/packages/ed/fb/583f5f3fbf292bc4e64e41366290c5b098e6892fc51137862e4eccb32fc6/pytrain_ogr_nogpio-2.20.1-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/66/24/527e67b9792f89d916765d32cd2ffabe4bcc02ca9b8008ee2ed1e55e70bd/pytrain_ogr_nogpio-2.20.2-py3-none-any.whl",
         "archive_info": {
           "hashes": {
-            "sha256": "4a6c3c2802bb877968e739b30d5df4a0dd211b11b42bf80b092e0e56f6822af2"
+            "sha256": "62b058b402c93f0a10972a13c6184bf3a59326a1249c7f38db5ed062af1b422b"
           },
-          "hash": "sha256=4a6c3c2802bb877968e739b30d5df4a0dd211b11b42bf80b092e0e56f6822af2"
+          "hash": "sha256=62b058b402c93f0a10972a13c6184bf3a59326a1249c7f38db5ed062af1b422b"
         }
       }
     },
@@ -405,32 +418,6 @@
             "sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86"
           },
           "hash": "sha256=63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86"
-        }
-      }
-    },
-    {
-      "name": "httpx2",
-      "version": "2.18.1",
-      "artifact": {
-        "url": "https://files.pythonhosted.org/packages/ec/bc/be583006efe6a5bd50d64d3bbbea90d2bd42a5541868eda4d13359e17d18/httpx2-2.18.1-py3-none-any.whl",
-        "archive_info": {
-          "hashes": {
-            "sha256": "72412b3d2491b60287ed0d261b197e3b1b884212a2054925cc486a8f3d878372"
-          },
-          "hash": "sha256=72412b3d2491b60287ed0d261b197e3b1b884212a2054925cc486a8f3d878372"
-        }
-      }
-    },
-    {
-      "name": "httpcore2",
-      "version": "2.18.1",
-      "artifact": {
-        "url": "https://files.pythonhosted.org/packages/3a/99/f09b0debe5548a1c72bda118309d664b281d463670d7afc54094e21784ab/httpcore2-2.18.1-py3-none-any.whl",
-        "archive_info": {
-          "hashes": {
-            "sha256": "7efa2a2bb6ee1c499859276252e65083b7ac434f9781a96c9a6d7178b9eec252"
-          },
-          "hash": "sha256=7efa2a2bb6ee1c499859276252e65083b7ac434f9781a96c9a6d7178b9eec252"
         }
       }
     },
