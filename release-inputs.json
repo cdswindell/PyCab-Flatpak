@@ -1,7 +1,7 @@
 {
   "gui_version": "2.20.1",
   "core_version": "2.20.1",
-  "flatpak_tag": "v2.20.1",
+  "flatpak_tag": "v2.20.1-1",
   "python": "3.14.8",
   "architecture": "x86_64",
   "artifacts": [
