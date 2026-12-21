@@ -15,13 +15,13 @@ DEFAULT_VOCABULARY = (
 
 def prepare(runtime, config_root, cache_root):
     env = Path(runtime) / ".env"
-    # Avoid loading the optional SDK/provider at all when there is no opt-in file.
-    if not env.is_file():
-        return None
-    from pytrain_mcp.feature_config import read_voice_feature_config
+    # The launcher calls this only for -voice. Credentials enable cloud text
+    # interpretation; their absence never disables local voice recognition.
+    cloud_enabled = False
+    if env.is_file():
+        from pytrain_mcp.feature_config import read_voice_feature_config
 
-    if not read_voice_feature_config(env).configured:
-        return None
+        cloud_enabled = read_voice_feature_config(env).configured
     from pytrain_mcp.speech_models import GGML_SMALL_EN, ensure_model
     from pytrain_mcp.whisper_local import check_binary
 
@@ -40,21 +40,17 @@ def prepare(runtime, config_root, cache_root):
         vocabulary.write_text(DEFAULT_VOCABULARY)
     config = root / "voice.json"
     temporary = root / "voice.json.tmp"
-    temporary.write_text(
-        json.dumps(
-            {
-                "enabled": True,
-                "backend": "vulkan",
-                "native_dir": str(native),
-                "model_dir": str(model),
-                "vocabulary_file": str(vocabulary),
-                "roster_vocabulary": True,
-                "cloud_env_file": str(env.resolve()),
-            },
-            indent=2,
-        )
-        + "\n"
-    )
+    values = {
+        "enabled": True,
+        "backend": "vulkan",
+        "native_dir": str(native),
+        "model_dir": str(model),
+        "vocabulary_file": str(vocabulary),
+        "roster_vocabulary": True,
+    }
+    if cloud_enabled:
+        values["cloud_env_file"] = str(env.resolve())
+    temporary.write_text(json.dumps(values, indent=2) + "\n")
     temporary.chmod(0o600)
     temporary.replace(config)
     return config

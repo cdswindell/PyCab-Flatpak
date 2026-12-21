@@ -1,4 +1,4 @@
-"""Voice packaging keeps no-key launches free of model or provider initialization."""
+"""Deck voice is opt-in; credentials independently enable cloud interpretation."""
 
 import importlib.util
 import json
@@ -20,30 +20,42 @@ SPEC.loader.exec_module(VOICE)
 
 
 class VoicePackagingTests(unittest.TestCase):
-    def test_no_env_does_not_import_mcp_or_create_config(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            with patch.dict(sys.modules, {"pytrain_mcp.feature_config": None}):
-                self.assertIsNone(VOICE.prepare(root, root / "config", root / "cache"))
-            self.assertFalse((root / "config").exists())
-            self.assertFalse((root / "cache").exists())
-
-    def test_keyless_file_never_loads_recognizer_or_downloads_model(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            (root / ".env").write_text("LAYOUT_NAME=test\n")
-            feature = SimpleNamespace(
-                read_voice_feature_config=lambda _: SimpleNamespace(configured=False)
-            )
-            with patch.dict(
-                sys.modules,
-                {
-                    "pytrain_mcp.feature_config": feature,
-                    "pytrain_mcp.speech_models": None,
-                },
+    def test_explicit_voice_without_credentials_prepares_local_only_config(self):
+        for contents in (None, "LAYOUT_NAME=test\n", "OPENAI_API_KEY=\n"):
+            with (
+                self.subTest(contents=contents),
+                tempfile.TemporaryDirectory() as temporary,
             ):
-                self.assertIsNone(VOICE.prepare(root, root / "config", root / "cache"))
-            self.assertFalse((root / "config").exists())
+                root = Path(temporary)
+                if contents is not None:
+                    (root / ".env").write_text(contents)
+                ensure = Mock()
+                feature = SimpleNamespace(
+                    read_voice_feature_config=lambda _: SimpleNamespace(
+                        configured=False
+                    )
+                )
+                with patch.dict(
+                    sys.modules,
+                    {
+                        "pytrain_mcp.feature_config": feature
+                        if contents is not None
+                        else None,
+                        "pytrain_mcp.speech_models": SimpleNamespace(
+                            GGML_SMALL_EN="pinned", ensure_model=ensure
+                        ),
+                        "pytrain_mcp.whisper_local": SimpleNamespace(
+                            check_binary=Mock()
+                        ),
+                        "openai": None,
+                    },
+                ):
+                    config = VOICE.prepare(root, root / "config", root / "cache")
+                values = json.loads(config.read_text())
+                self.assertTrue(values["enabled"])
+                self.assertEqual(values["backend"], "vulkan")
+                self.assertNotIn("cloud_env_file", values)
+                ensure.assert_called_once_with("pinned", root / "cache/ggml-small.en")
 
     def test_explicit_opt_in_uses_persistent_cache_and_references_credentials(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -111,24 +123,44 @@ class VoicePackagingTests(unittest.TestCase):
                 self.assertEqual(vocabulary.read_text(), expected)
                 self.assertNotIn("Main line or siding.", vocabulary.read_text())
 
-    def test_launcher_information_and_explicit_configs_skip_preparation(self):
-        for arguments, expected in [
-            (["-h"], False),
-            (["--help"], False),
-            (["-help"], False),
-            (["-v"], False),
-            (["-version"], False),
-            (["--version"], False),
-            (["-voice-config=/custom.json"], False),
-            (["--voice-config=/custom.json"], False),
-            (["-voice-config", "/custom path.json"], False),
-            (["-client"], True),
+    def test_launcher_uses_voice_switch_and_preserves_other_arguments(self):
+        for arguments, prepared, forwarded in [
+            ([], False, []),
+            (["-client"], False, ["-client"]),
+            (["-voice"], True, []),
+            (["--voice", "-client"], True, ["-client"]),
+            (
+                ["-client", "-voice", "-server", "layout host:5110"],
+                True,
+                ["-client", "-server", "layout host:5110"],
+            ),
+            (["-voice", "--voice"], True, []),
+            (["-h"], False, ["-h"]),
+            (["-voice", "--help"], False, ["--help"]),
+            (["-voice", "-help"], False, ["-help"]),
+            (["-voice", "-v"], False, ["-v"]),
+            (["-voice", "-version"], False, ["-version"]),
+            (["-voice", "--version"], False, ["--version"]),
+            (["-voice-config=/custom.json"], False, ["-voice-config=/custom.json"]),
+            (
+                ["-voice", "--voice-config=/custom.json"],
+                False,
+                ["--voice-config=/custom.json"],
+            ),
+            (
+                ["-voice", "-voice-config", "/custom path.json"],
+                False,
+                ["-voice-config", "/custom path.json"],
+            ),
         ]:
             with (
                 self.subTest(arguments=arguments),
                 tempfile.TemporaryDirectory() as temporary,
             ):
                 root = Path(temporary)
+                runtime = root / "runtime"
+                runtime.mkdir()
+                (runtime / ".env").write_text("OPENAI_API_KEY=test-placeholder\n")
                 marker = root / "prepared"
                 helper = root / "helper.py"
                 helper.write_text(
@@ -154,11 +186,11 @@ class VoicePackagingTests(unittest.TestCase):
                     text=True,
                     check=True,
                 )
-                self.assertEqual(marker.exists(), expected)
-                self.assertEqual(
-                    result.stdout.splitlines()[: 1 + len(arguments)],
-                    ["-deck", *arguments],
-                )
+                self.assertEqual(marker.exists(), prepared)
+                expected = ["-deck", *forwarded]
+                if prepared:
+                    expected += ["-voice-config", "/voice.json"]
+                self.assertEqual(result.stdout.splitlines(), expected)
 
     def test_release_gate_rejects_old_gui_and_accepts_voice_capable_wheel(self):
         spec = importlib.util.spec_from_file_location(

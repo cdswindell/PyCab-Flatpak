@@ -1,8 +1,8 @@
 # Optional voice in normal Deck updates
 
 Normal release lock resolution installs the GUI's `voice` extra, including the
-exact shared MCP release declared by that GUI. PyCab 2.20.1 declares MCP 0.9.5;
-newer GUI releases can declare newer MCP versions without another Flatpak SDK pin.
+exact shared MCP release declared by that GUI. New GUI releases can declare newer
+MCP versions without another Flatpak SDK pin.
 The Flatpak builds pinned whisper.cpp inside its own SDK with Vulkan, rather than
 copying the benchmark's host-linked executable. A pinned SPIRV-Headers module
 supplies the CMake package missing from the SDK; its build-only files are removed
@@ -10,11 +10,32 @@ from the finished bundle. A PulseAudio socket exposes input
 through the session's PipeWire/PulseAudio service. These resources add disk usage
 to the Deck package, but do not load a recognizer or open a microphone by default.
 
-The normal launcher checks the persistent runtime `.env`. Only a key explicitly
-in that file enables voice preparation; inherited `OPENAI_API_KEY` alone does not.
-Voice setup failure starts the manual cab. No credentials are printed or copied.
-If PyTrain first synchronizes the file from the server, restart the app to enable
-voice. An explicit `-voice-config` remains authoritative.
+Add `-voice` to PyCab's **Steam Launch Options** to enable local voice input.
+Removing that option starts the manual cab, even when a key is present in `.env`.
+For a Desktop Mode terminal launch, use:
+
+```bash
+flatpak run io.github.cdswindell.PyCab -voice
+```
+
+`--voice` is an equivalent spelling. Without either switch, the normal launcher
+does not run voice preparation, initialize MCP, or download/load a speech model.
+An advanced explicit `-voice-config PATH` remains an independent opt-in and takes
+precedence over automatic preparation. Help/version requests never provision voice.
+
+An OpenAI API key is **optional** for voice. A literal `OPENAI_API_KEY` in the
+persistent runtime `.env` enables optional OpenAI text interpretation:
+
+```text
+/home/deck/.var/app/io.github.cdswindell.PyCab/data/runtime/.env
+```
+
+Without that file or key, `-voice` still enables local transcription and local
+commands. An inherited `OPENAI_API_KEY` alone does not enable cloud interpretation.
+The key does not enable voice by itself. Voice setup failure starts the manual
+cab, and credentials are never printed or copied into the voice configuration.
+If PyTrain first synchronizes the file from the server, restart to enable cloud
+interpretation; local voice does not depend on that synchronization.
 
 On first enabled launch the verified small.en model is downloaded before Qt starts.
 It stays under Flatpak's persistent XDG cache across updates; weights are not in
