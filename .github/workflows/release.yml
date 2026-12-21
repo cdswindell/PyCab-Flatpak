@@ -71,6 +71,9 @@ jobs:
       - name: Build bundle
         run: bash build-release.sh
 
+      - name: Validate the installed voice bundle
+        run: bash scripts/validate-voice-bundle.sh dist/PyCab.flatpak
+
       - name: Package Steam Deck installer
         run: bash package-installer.sh
 

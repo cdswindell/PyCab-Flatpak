@@ -66,3 +66,12 @@ This workflow resolves source wheels on Linux/Python3.14, builds the bundle, and
 uploads a development artifact without creating a production release tag.
 Help/version requests and both separated and `=PATH` explicit voice-config flags
 skip voice provisioning entirely.
+
+
+Native executable checksums are sealed in final manifest cleanup, after each
+module's ELF stripping/debug extraction. Both development and release workflows
+install the exported bundle on their disposable CI runner and run the SDK's
+checksum/launch check inside the actual Platform runtime before uploading or
+publishing it. This does not open a microphone, download model weights, connect
+to a layout, or read credentials. Runtime checksum verification remains enabled.
+The validation script reinstalls the app and is intended for disposable CI runners.

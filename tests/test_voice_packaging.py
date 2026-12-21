@@ -151,6 +151,76 @@ class VoicePackagingTests(unittest.TestCase):
         self.assertIn("-DGGML_VULKAN=ON", text)
         self.assertNotIn("ggml-small.en.bin", text)
 
+    def test_native_sealing_is_final_and_installed_bundle_checks_precede_upload(self):
+        manifest = (ROOT / "io.github.cdswindell.PyCab.yml").read_text()
+        cleanup, modules = manifest.split("\nmodules:", 1)
+        self.assertIn("cleanup-commands:", cleanup)
+        self.assertIn("seal-vulkan-build.py /app/lib/pycab-voice", cleanup)
+        self.assertIn("check_binary(Path('/app/lib/pycab-voice'))", cleanup)
+        self.assertNotIn(
+            "python3 scripts/seal-vulkan-build.py /app/lib/pycab-voice", modules
+        )
+        for name, upload in (
+            ("release.yml", "Package Steam Deck installer"),
+            ("build-development.yml", "Upload development bundle"),
+        ):
+            workflow = (ROOT / ".github/workflows" / name).read_text()
+            self.assertLess(
+                workflow.index("Validate the installed voice bundle"),
+                workflow.index(upload),
+            )
+
+    def test_final_native_metadata_matches_postprocessed_bytes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            binary = root / "bin/whisper-server"
+            binary.parent.mkdir()
+            binary.write_bytes(b"unstripped executable with debug information")
+            binary.write_bytes(b"final stripped executable")
+            subprocess.run(
+                [sys.executable, str(ROOT / "scripts/seal-vulkan-build.py"), str(root)],
+                check=True,
+            )
+            import hashlib
+
+            metadata = json.loads((root / "build-info.json").read_text())
+            self.assertEqual(
+                metadata["binary_sha256"],
+                hashlib.sha256(binary.read_bytes()).hexdigest(),
+            )
+            self.assertEqual(metadata["gpu_backend"], "Vulkan")
+
+    def test_bundle_validation_propagates_native_startup_failures(self):
+        for code in (0, 7):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                bundle = root / "PyCab.flatpak"
+                bundle.write_bytes(b"test bundle")
+                calls = root / "calls"
+                flatpak = root / "flatpak"
+                flatpak.write_text(
+                    '#!/bin/sh\nprintf "%s\\n" "$1" >> "$CALLS"\n'
+                    'if test "$1" = run; then exit "$CHECK_EXIT"; fi\n'
+                )
+                flatpak.chmod(0o700)
+                result = subprocess.run(
+                    [
+                        "bash",
+                        str(ROOT / "scripts/validate-voice-bundle.sh"),
+                        str(bundle),
+                    ],
+                    env={
+                        "PATH": str(root) + ":/usr/bin:/bin",
+                        "CALLS": str(calls),
+                        "CHECK_EXIT": str(code),
+                    },
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(result.returncode, code)
+                self.assertEqual(calls.read_text().splitlines(), ["install", "run"])
+
     def test_normal_release_resolves_voice_in_target_lock(self):
         source = (ROOT / "scripts/resolve-qt-lock.py").read_text()
         self.assertIn(

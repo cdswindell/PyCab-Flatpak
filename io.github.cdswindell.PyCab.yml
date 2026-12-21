@@ -16,6 +16,13 @@ build-options:
     PKG_CONFIG_PATH: /app/lib/pkgconfig:/app/share/pkgconfig
     LD_LIBRARY_PATH: /app/lib
 
+# Module post-processing strips ELF files before this final cleanup stage.
+cleanup-commands:
+  - /app/bin/python3 /app/share/pycab/seal-vulkan-build.py /app/lib/pycab-voice
+  - /app/bin/python3 -c "from pathlib import Path; from pytrain_mcp.whisper_local import check_binary; check_binary(Path('/app/lib/pycab-voice')); print('Final speech binary verified')"
+cleanup:
+  - /share/pycab/seal-vulkan-build.py
+
 modules:
   - name: python
     buildsystem: autotools
@@ -69,7 +76,6 @@ modules:
       - cmake --build build --target whisper-server --parallel 4
       - install -Dm755 build/bin/whisper-server /app/lib/pycab-voice/bin/whisper-server
       - install -Dm644 LICENSE /app/lib/pycab-voice/WHISPER-LICENSE
-      - python3 scripts/seal-vulkan-build.py /app/lib/pycab-voice
     sources:
       - type: git
         url: https://github.com/ggml-org/whisper.cpp.git
@@ -163,6 +169,7 @@ modules:
         PY
       - install -Dm644 release-tag /app/share/pycab/release-tag
       - install -Dm755 pycab-flatpak /app/bin/pycab-flatpak
+      - install -Dm644 scripts/seal-vulkan-build.py /app/share/pycab/seal-vulkan-build.py
       - install -Dm755 scripts/prepare-deck-voice.py /app/bin/prepare-deck-voice
       - /app/bin/python3 -c "import pytrain_mcp; from importlib.metadata import version; assert version('pytrain-mcp') == '0.9.5'"
       - install -Dm755 pycab-steam /app/share/pycab/pycab-steam

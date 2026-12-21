@@ -189,6 +189,9 @@ jobs:
           PYCAB_PREBUILT_WHEEL: "1"
         run: bash build-release.sh
 
+      - name: Validate the installed voice bundle
+        run: bash scripts/validate-voice-bundle.sh dist/PyCab.flatpak
+
       - name: Upload development bundle
         uses: actions/upload-artifact@v7
         with:
