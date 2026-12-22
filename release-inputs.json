@@ -1,33 +1,33 @@
 {
-  "gui_version": "2.20.2.3",
+  "gui_version": "2.20.2.4",
   "core_version": "2.20.2",
-  "flatpak_tag": "v2.20.4",
+  "flatpak_tag": "v2.20.5",
   "python": "3.14.8",
   "architecture": "x86_64",
   "artifacts": [
     {
       "name": "pycab-qt-nogpio",
-      "version": "2.20.2.3",
+      "version": "2.20.2.4",
       "artifact": {
-        "url": "https://files.pythonhosted.org/packages/b1/8f/a5de19592c31592c2c24b653a9f78f67d3821a054c2de2e68fb22a8456d2/pycab_qt_nogpio-2.20.2.3-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/02/28/ad60ec2c383a235b08e36e94dc666d78159d651836bd102f16f5e4de10ef/pycab_qt_nogpio-2.20.2.4-py3-none-any.whl",
         "archive_info": {
           "hashes": {
-            "sha256": "b31d60655eb889e129cee9dd821ab4f117d9d58c7c52311368459ed175630ea2"
+            "sha256": "477d1fe01223103b5d8b6dfdbf09dce7b88de0a5140e8f2b31614c4df2020fbd"
           },
-          "hash": "sha256=b31d60655eb889e129cee9dd821ab4f117d9d58c7c52311368459ed175630ea2"
+          "hash": "sha256=477d1fe01223103b5d8b6dfdbf09dce7b88de0a5140e8f2b31614c4df2020fbd"
         }
       }
     },
     {
       "name": "pytrain-mcp",
-      "version": "0.9.13",
+      "version": "0.9.14",
       "artifact": {
-        "url": "https://files.pythonhosted.org/packages/ac/70/e3f2283dd2454b499770c04c1ce57e8de5034028c04646283a97734333b6/pytrain_mcp-0.9.13-py3-none-any.whl",
+        "url": "https://files.pythonhosted.org/packages/a8/47/03419b223b89ef30653aa08f4e83dc9e6e0a2131b327d702cc432d854ff7/pytrain_mcp-0.9.14-py3-none-any.whl",
         "archive_info": {
           "hashes": {
-            "sha256": "6c2e57068c3a21ae3cbd2cfd73445506e73c5a2b4023b16098bb9229ccaf8d24"
+            "sha256": "7ddb900133e87a7fcbce54cd532ec085914a71cdc06e76b62b036900a346af3d"
           },
-          "hash": "sha256=6c2e57068c3a21ae3cbd2cfd73445506e73c5a2b4023b16098bb9229ccaf8d24"
+          "hash": "sha256=7ddb900133e87a7fcbce54cd532ec085914a71cdc06e76b62b036900a346af3d"
         }
       }
     },
