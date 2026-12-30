@@ -1,6 +1,6 @@
 # PyCab-Qt exact Linux x86_64 dependency lock
 annotated-types==0.9.0
-anyio==4.16.0
+anyio==4.17.0
 attrs==26.1.0
 certifi==2026.11.20
 cffi==2.1.1
@@ -12,11 +12,9 @@ filelock==4.7.0
 fsspec==2026.9.0
 h11==0.16.0
 hf-xet==1.8.2
-httpcore==1.0.9
 httpcore2==2.18.4
-httpx==0.29.0
 httpx2==2.18.4
-huggingface-hub==1.33.0
+huggingface-hub==2.9.0
 idna==3.22
 ifaddr==0.2.0
 jiter==0.21.0
@@ -29,7 +27,7 @@ opentelemetry-api==1.46.2
 packaging==26.4
 pillow==13.0.0
 psutil==7.2.2
-pycab-qt-nogpio==2.20.2.5
+pycab-qt-nogpio==2.20.2.6
 pycparser==3.12
 pydantic==2.14.4
 pydantic-core==2.50.5
@@ -43,7 +41,7 @@ pyside6-pdf==6.12.1.140
 pyside6-webengine==6.12.1.140
 python-dotenv==1.2.5
 python-multipart==0.0.37
-pytrain-mcp==0.9.14
+pytrain-mcp==0.9.16
 pytrain-ogr-nogpio==2.20.2
 pyyaml==6.0.5
 range-key-dict==1.1.0
@@ -56,7 +54,7 @@ shiboken6==6.12.1
 sniffio==1.3.1
 sortedcontainers==2.4.0
 sortedcontainers-stubs==2.4.3
-sse-starlette==5.0.0
+sse-starlette==5.0.1
 starlette==1.11.2
 tqdm==4.70.2
 truststore==0.10.5
